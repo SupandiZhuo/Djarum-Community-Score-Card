@@ -1,0 +1,1026 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  /* Brand colors */
+  --brand-primary: #317CB3;
+  --brand-deep: #1E628F;
+  --brand-teal: #168B80;
+  --brand-charcoal: #182333;
+  --brand-slate: #526176;
+  --brand-border: #DCE4EE;
+
+  /* Aliases */
+  --brand-blue: #317CB3;
+  --brand-blue-hover: #1E628F;
+  --brand-blue-subtle: #E8F3FB;
+  --brand-blue-border: rgba(49, 124, 179, 0.35);
+  --brand-black: #182333;
+  --ink: #182333;
+  --muted: #526176;
+  --border: #DCE4EE;
+  --field-border: #7C8DA0;
+  --page: #F8FBFF;
+  --sheet: #FFFFFF;
+  --soft: #F8FAFB;
+  --blue-soft: #E8F3FB;
+
+  /* Surface colors */
+  --card-surface: rgba(255, 255, 255, 0.88);
+  --nav-surface: rgba(255, 255, 255, 0.72);
+  --input-surface: rgba(255, 255, 255, 0.90);
+  --selected-primary: #E8F3FB;
+  --selected-teal: #E7F6F3;
+
+  /* Subtle glassmorphism tokens */
+  --surface-glass: rgba(255, 255, 255, 0.88);
+  --surface-glass-border: rgba(255, 255, 255, 0.82);
+  --surface-glass-blur: 16px;
+  --surface-shadow: 0 8px 32px rgba(36, 78, 125, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --surface-shadow-hover: 0 12px 36px rgba(36, 78, 125, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+  /* Form control tokens */
+  --input-bg: rgba(255, 255, 255, 0.90);
+  --input-focus-bg: #FFFFFF;
+  --input-focus-ring: rgba(49, 124, 179, 0.18);
+
+  /* Motion tokens */
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-micro: 180ms;
+}
+
+@layer base {
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    background: #FAFCFF;
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    position: relative;
+  }
+  button, input, textarea, select { font: inherit; }
+  button, select, [role="button"], [role="tab"], [role="radio"], [role="checkbox"] {
+    cursor: pointer;
+  }
+  button:disabled, input:disabled, textarea:disabled, select:disabled {
+    cursor: not-allowed;
+  }
+  ::selection { background: rgba(49, 124, 179, 0.18); color: var(--ink); }
+}
+
+.app-shell {
+  min-height: 100vh;
+  background: transparent;
+  color: var(--ink);
+}
+
+/* Atmospheric mesh background. The Steel Blue palette is the PT Djarum BTL
+   brand identity; the drift exists to keep that brand light alive, so every
+   layer animates transform/opacity only (compositor-friendly, no repaints). */
+.atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(163deg, #F8FBFF 0%, #F5FAFE 48%, #EFF6FC 100%);
+}
+
+.atmosphere > div {
+  position: absolute;
+  will-change: transform;
+}
+
+/* Jelly blur blobs: static Gaussian blur (composited once), movement is
+   transform-only so the browser never re-rasterizes the gradient. */
+.atmo-blob {
+  filter: blur(80px);
+}
+
+/* Steel Blue, left edge */
+.atmo-blob-1 {
+  left: -18%;
+  top: 16%;
+  width: 58vmax;
+  height: 58vmax;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(70, 130, 180, 0.55),
+    rgba(70, 130, 180, 0.18) 55%,
+    transparent 72%
+  );
+  animation:
+    blob-path-1 26s ease-in-out infinite -8s,
+    blob-morph-a 15s ease-in-out infinite -4s;
+}
+
+/* Deep Steel Blue, lower-left, the dominant pool */
+.atmo-blob-2 {
+  left: -14%;
+  bottom: -24%;
+  width: 62vmax;
+  height: 62vmax;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(54, 104, 153, 0.5),
+    rgba(54, 104, 153, 0.16) 55%,
+    transparent 72%
+  );
+  animation:
+    blob-path-2 30s ease-in-out infinite -13s,
+    blob-morph-b 19s ease-in-out infinite -9s;
+}
+
+/* Soft Cyan, right-middle */
+.atmo-blob-3 {
+  right: -16%;
+  top: 24%;
+  width: 56vmax;
+  height: 56vmax;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(120, 199, 214, 0.48),
+    rgba(120, 199, 214, 0.16) 55%,
+    transparent 72%
+  );
+  animation:
+    blob-path-3 22s ease-in-out infinite -17s,
+    blob-morph-a 13s ease-in-out infinite -2s;
+}
+
+/* Pastel Lavender, upper-right; supporting tone only */
+.atmo-blob-4 {
+  right: -10%;
+  top: -26%;
+  width: 60vmax;
+  height: 60vmax;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(181, 168, 234, 0.42),
+    rgba(181, 168, 234, 0.14) 55%,
+    transparent 72%
+  );
+  animation:
+    blob-path-4 34s ease-in-out infinite -21s,
+    blob-morph-b 17s ease-in-out infinite -6s;
+}
+
+/* Bright airy center so headings and cards keep their negative space.
+   Breathes very slowly (opacity only) so the light feels alive. */
+.atmo-haze {
+  inset: 0;
+  background: radial-gradient(
+    ellipse 80% 60% at 48% 45%,
+    rgba(255, 255, 255, 0.62),
+    rgba(255, 255, 255, 0.22) 55%,
+    transparent 78%
+  );
+  animation: atmo-haze 36s ease-in-out infinite alternate;
+}
+
+/* Broad diagonal light beams crossing like the reference: two main bands
+   ascending to the right plus a faint counter beam for the soft overlap */
+.atmo-light {
+  inset: -12%;
+  background:
+    linear-gradient(
+      118deg,
+      transparent 8%,
+      rgba(255, 255, 255, 0.5) 22%,
+      rgba(255, 255, 255, 0.16) 34%,
+      transparent 48%
+    ),
+    linear-gradient(
+      118deg,
+      transparent 54%,
+      rgba(255, 255, 255, 0.42) 66%,
+      rgba(255, 255, 255, 0.12) 74%,
+      transparent 86%
+    ),
+    linear-gradient(
+      62deg,
+      transparent 34%,
+      rgba(255, 255, 255, 0.26) 46%,
+      transparent 60%
+    );
+  animation: atmo-light 28s ease-in-out infinite alternate;
+}
+
+/* Movement paths: multi-waypoint loops that end where they start, so the
+   motion never visibly resets. ease-in-out at each waypoint keeps every
+   direction change gentle. */
+@keyframes blob-path-1 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  25% {
+    transform: translate3d(9%, -7%, 0) scale(1.1);
+  }
+  50% {
+    transform: translate3d(-6%, 8%, 0) scale(0.92);
+  }
+  75% {
+    transform: translate3d(7%, 9%, 0) scale(1.06);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes blob-path-2 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1.04);
+  }
+  30% {
+    transform: translate3d(10%, -6%, 0) scale(0.9);
+  }
+  60% {
+    transform: translate3d(-8%, -10%, 0) scale(1.14);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.04);
+  }
+}
+
+@keyframes blob-path-3 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.96);
+  }
+  35% {
+    transform: translate3d(-11%, 7%, 0) scale(1.12);
+  }
+  70% {
+    transform: translate3d(6%, -8%, 0) scale(0.94);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.96);
+  }
+}
+
+@keyframes blob-path-4 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  30% {
+    transform: translate3d(-7%, 9%, 0) scale(1.08);
+  }
+  65% {
+    transform: translate3d(9%, 6%, 0) scale(0.9);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Organic morphing: irregular border-radius pairs, never a perfect circle */
+@keyframes blob-morph-a {
+  0%,
+  100% {
+    border-radius: 46% 54% 58% 42% / 52% 44% 56% 48%;
+  }
+  33% {
+    border-radius: 58% 42% 45% 55% / 45% 57% 43% 55%;
+  }
+  66% {
+    border-radius: 42% 58% 52% 48% / 58% 42% 55% 45%;
+  }
+}
+
+@keyframes blob-morph-b {
+  0%,
+  100% {
+    border-radius: 55% 45% 42% 58% / 46% 55% 45% 54%;
+  }
+  33% {
+    border-radius: 44% 56% 55% 45% / 57% 44% 58% 42%;
+  }
+  66% {
+    border-radius: 57% 43% 48% 52% / 42% 56% 44% 58%;
+  }
+}
+
+@keyframes atmo-light {
+  from {
+    transform: translate3d(-2.5%, 1%, 0);
+    opacity: 0.85;
+  }
+  to {
+    transform: translate3d(2.5%, -1.5%, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes atmo-haze {
+  from {
+    opacity: 0.82;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* R-39: kontrol pause di navbar membekukan seluruh loop latar */
+.atmo-paused > div {
+  animation-play-state: paused !important;
+}
+
+/* Header Floating Glassmorphism */
+.top-navbar-wrapper {
+  position: sticky;
+  top: 14px;
+  z-index: 40;
+  width: 100%;
+  padding: 0 16px;
+}
+@media (min-width: 640px) {
+  .top-navbar-wrapper {
+    padding: 0 24px;
+  }
+}
+
+.top-navbar {
+  max-width: 1180px;
+  margin: 0 auto;
+  background: var(--nav-surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 22px;
+  box-shadow: 0 8px 32px rgba(36, 78, 125, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  transition: all var(--duration-micro) var(--ease-premium);
+}
+
+/* The SVG artwork carries its own white background, so it sits in a white
+   chip that reads as a deliberate brand mark over the glass surface. */
+.brand-logo {
+  display: flex;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1px solid rgba(220, 228, 238, 0.95);
+  box-shadow: 0 2px 8px rgba(49, 124, 179, 0.14);
+  overflow: hidden;
+}
+.brand-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.brand-name {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+}
+
+.brand-separator {
+  margin: 0 5px;
+  color: #94A3B8;
+  font-weight: 400;
+}
+
+.brand-subtitle {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.nav-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 8px 14px;
+  border-radius: 10px;
+  position: relative;
+  transition: color var(--duration-micro) var(--ease-premium), background var(--duration-micro) var(--ease-premium);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+.nav-tab:hover {
+  color: var(--brand-blue);
+  background: rgba(49, 124, 179, 0.06);
+}
+.nav-tab-active {
+  color: var(--brand-blue);
+  font-weight: 600;
+}
+.nav-tab-active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 14px;
+  right: 14px;
+  height: 2px;
+  background: var(--brand-blue);
+  border-radius: 2px 2px 0 0;
+}
+
+/* Page Intro & Typography */
+.page-title {
+  font-size: clamp(22px, 2.5vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.page-description {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 640px;
+}
+
+/* Step Stepper: solid white so only the navbar and the main sheet carry glass */
+.scorecard-steps {
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid rgba(220, 228, 238, 0.95);
+  background: #FFFFFF;
+  box-shadow: 0 8px 32px rgba(36, 78, 125, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  transition: border-color var(--duration-micro) var(--ease-premium);
+  padding: 4px;
+}
+.scorecard-step-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 4px;
+}
+.scorecard-step-item {
+  position: relative;
+  min-width: 0;
+  border-radius: 16px;
+  transition: all var(--duration-micro) var(--ease-premium);
+}
+.scorecard-step-item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  top: 25%;
+  bottom: 25%;
+  width: 1px;
+  background: var(--border);
+  z-index: 5;
+}
+.scorecard-step-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  min-height: 68px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 16px;
+  color: var(--ink);
+  transition: background var(--duration-micro) var(--ease-premium);
+}
+.scorecard-step-button:enabled {
+  cursor: pointer;
+}
+.scorecard-step-button:enabled:hover {
+  background: rgba(49, 124, 179, 0.05);
+}
+.scorecard-step-item.is-active {
+  background: var(--blue-soft);
+}
+.scorecard-step-item.is-active .scorecard-step-button:enabled:hover {
+  background: var(--blue-soft);
+}
+.scorecard-step-item.is-active::before {
+  content: "";
+  height: 2.5px;
+  position: absolute;
+  inset: auto 18px 0;
+  background: var(--brand-blue);
+  border-radius: 3px 3px 0 0;
+}
+.scorecard-step-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border: 1.5px solid #7C8DA0;
+  border-radius: 50%;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+  font-weight: 700;
+  transition: all var(--duration-micro) var(--ease-premium);
+}
+.scorecard-step-item.is-active .scorecard-step-number {
+  color: #FFFFFF;
+  border-color: var(--brand-blue);
+  background: var(--brand-blue);
+  box-shadow: 0 2px 8px rgba(49, 124, 179, 0.35);
+}
+.scorecard-step-item.is-completed .scorecard-step-number {
+  color: #FFFFFF;
+  border-color: var(--brand-teal);
+  background: var(--brand-teal);
+  box-shadow: 0 2px 6px rgba(22, 139, 128, 0.25);
+}
+.scorecard-step-info {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+.scorecard-step-title {
+  display: block;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color var(--duration-micro) var(--ease-premium);
+}
+.scorecard-step-caption {
+  color: #8C9CAE;
+  font-size: 12px;
+  font-weight: 400;
+}
+.scorecard-step-item.is-active .scorecard-step-title {
+  color: var(--ink);
+  font-weight: 700;
+}
+.scorecard-step-item.is-active .scorecard-step-caption {
+  color: var(--brand-blue);
+  font-weight: 500;
+}
+.scorecard-step-item.is-completed .scorecard-step-title {
+  color: var(--ink);
+}
+.scorecard-step-item.is-completed .scorecard-step-caption {
+  color: var(--brand-teal);
+}
+
+/* Step terkunci: belum boleh diakses sebelum step sebelumnya selesai */
+.scorecard-step-item.is-locked .scorecard-step-number {
+  color: #64748B;
+  border-color: var(--border);
+  background: rgba(248, 250, 251, 0.85);
+}
+.scorecard-step-item.is-locked .scorecard-step-title {
+  color: #64748B;
+  font-weight: 500;
+}
+.scorecard-step-button:disabled {
+  cursor: not-allowed;
+}
+
+/* Main Questionnaire Glass Sheet */
+.scorecard-sheet {
+  padding: clamp(24px, 3.6vw, 44px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 24px;
+  background: var(--card-surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 12px 40px rgba(36, 78, 125, 0.06), 0 1px 3px rgba(0, 0, 0, 0.02);
+  transition: border-color var(--duration-micro) var(--ease-premium);
+}
+.form-step-content > :first-child {
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+}
+.section-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--brand-blue);
+  background: var(--blue-soft);
+  border: 1px solid rgba(49, 124, 179, 0.2);
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.section-heading {
+  color: var(--ink);
+  font-size: clamp(20px, 2.2vw, 26px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.35;
+}
+.section-description {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+  max-width: 760px;
+}
+.section-divider {
+  border-top: 1px solid var(--border);
+}
+
+/* Typography & Form Controls */
+.form-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+.form-label-icon {
+  color: var(--brand-teal);
+  shrink: 0;
+}
+.form-control {
+  color: var(--ink);
+  border: 1px solid var(--field-border);
+  border-radius: 12px;
+  background: var(--input-bg);
+  min-height: 48px;
+  font-size: 14px;
+  transition: border-color 160ms var(--ease-premium), box-shadow 160ms var(--ease-premium), background 160ms var(--ease-premium);
+  box-shadow: 0 1px 2px rgba(36, 78, 125, 0.02);
+}
+.form-control::placeholder {
+  color: #64748B;
+  font-size: 13px;
+}
+.form-control:hover {
+  border-color: #5E738A;
+}
+.form-control:focus,
+.form-control:focus-visible,
+.form-control:focus-within,
+.form-control.is-open {
+  outline: none;
+  border-color: var(--brand-blue);
+  background: var(--input-focus-bg);
+  box-shadow: 0 0 0 3px var(--input-focus-ring);
+}
+.form-control:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Radio / Choice Cards */
+.choice-option {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  gap: 14px;
+  min-height: 112px;
+  padding: 18px 20px;
+  border: 1px solid var(--field-border);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--ink);
+  transition: border-color 160ms var(--ease-premium), background 160ms var(--ease-premium), transform 160ms var(--ease-premium), box-shadow 160ms var(--ease-premium);
+  cursor: pointer;
+  text-align: left;
+}
+.choice-option:hover {
+  border-color: rgba(49, 124, 179, 0.45);
+  background: rgba(255, 255, 255, 0.96);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(36, 78, 125, 0.06);
+}
+.choice-option.is-selected {
+  border: 2px solid var(--brand-blue);
+  background: var(--selected-primary);
+  box-shadow: 0 4px 16px rgba(49, 124, 179, 0.10);
+}
+.choice-option.is-selected:hover {
+  background: var(--selected-primary);
+  transform: translateY(-1px);
+}
+.choice-option:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.choice-selector {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  border-radius: 50%;
+  border: 1.5px solid #7C8DA0;
+  background: var(--sheet);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 2px;
+  transition: border-color 160ms var(--ease-premium), background 160ms var(--ease-premium);
+}
+.choice-option.is-selected .choice-selector {
+  border-color: var(--brand-blue);
+  background: var(--brand-blue);
+  color: #FFFFFF;
+}
+.choice-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #FFFFFF;
+}
+.choice-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.choice-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.choice-description {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+  margin-top: 6px;
+}
+.choice-caption {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  margin-top: 10px;
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+/* Caption flow-info: netral, agar palet aktif tetap biru + teal (R-29) */
+.choice-caption.caption-amber,
+.choice-caption.caption-violet {
+  background: #EEF2F6;
+  color: #526176;
+}
+
+/* Score Metric Cards & KPI surfaces */
+.metric-card,
+.chart-card,
+.summary-card,
+.kpi-box {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--sheet);
+  box-shadow: none;
+  transition: border-color 160ms var(--ease-premium), background 160ms var(--ease-premium);
+}
+.metric-card {
+  background: rgba(248, 250, 251, 0.85);
+  border-color: var(--border);
+}
+
+/* Chart card: elevated white panel like the dashboard reference */
+.chart-card {
+  border-radius: 20px;
+  background: #FFFFFF;
+  border-color: #EDF1F6;
+  box-shadow:
+    0 18px 44px rgba(36, 78, 125, 0.09),
+    0 2px 6px rgba(36, 78, 125, 0.04);
+}
+.metric-card:focus-within {
+  border-color: rgba(49, 124, 179, 0.4);
+}
+.metric-card .form-control {
+  background: var(--sheet);
+}
+
+/* Score Option Pill Buttons */
+.score-option {
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--sheet);
+  transition: border-color 150ms var(--ease-premium), background 150ms var(--ease-premium), color 150ms var(--ease-premium), transform 120ms var(--ease-premium);
+}
+.score-option:hover:not(.is-selected) {
+  border-color: rgba(49, 124, 179, 0.45);
+  color: var(--brand-blue);
+  transform: translateY(-0.5px);
+}
+.score-option.is-selected {
+  border-color: var(--brand-blue);
+  background: var(--brand-blue);
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(49, 124, 179, 0.3);
+}
+
+/* KPI Boxes */
+.kpi-box {
+  padding: 16px 18px;
+  background: var(--soft);
+  border-radius: 12px;
+}
+.kpi-box.kpi-highlight {
+  background: var(--blue-soft);
+  border-color: rgba(49, 124, 179, 0.28);
+  color: var(--ink);
+}
+.summary-card {
+  padding: 20px;
+  border-radius: 12px;
+}
+.form-actions {
+  margin-top: 16px;
+}
+.app-footer {
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+}
+
+/* Reusable Glass Panel Class */
+.liquid-glass-card,
+.liquid-glass-subtle {
+  background: var(--surface-glass);
+  border: 1px solid var(--surface-glass-border);
+  backdrop-filter: blur(var(--surface-glass-blur));
+  -webkit-backdrop-filter: blur(var(--surface-glass-blur));
+  box-shadow: var(--surface-shadow);
+  border-radius: 14px;
+}
+.liquid-glass-subtle {
+  background: rgba(255, 255, 255, 0.65);
+}
+.liquid-glass-interactive {
+  transition: border-color 180ms var(--ease-premium), background 180ms var(--ease-premium), transform 180ms var(--ease-premium);
+}
+.liquid-glass-interactive:hover {
+  border-color: var(--brand-blue);
+  transform: translateY(-1px);
+}
+
+/* Keyboard Focus Ring */
+:where(button, input, textarea, select, [role="radio"], [role="checkbox"]):focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 2px;
+}
+
+/* Validation */
+.form-control[aria-invalid="true"] {
+  border-color: #D34B4B;
+}
+.form-control[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px rgba(211, 75, 75, 0.14);
+}
+
+/* Mobile & Responsive Adjustments */
+@media (max-width: 640px) {
+  /* Push the glows further off-canvas and weaken them, so color pools at
+     the corners and the form area stays bright and readable on phones. */
+  .atmo-blob {
+    filter: blur(60px);
+  }
+  .atmo-blob-4 {
+    display: none;
+  }
+  .atmo-blob-1 {
+    left: -30%;
+    top: 12%;
+    width: 76vmax;
+    height: 76vmax;
+  }
+  .atmo-blob-2 {
+    left: -26%;
+    bottom: -32%;
+    width: 82vmax;
+    height: 82vmax;
+  }
+  .atmo-blob-3 {
+    right: -30%;
+    top: 28%;
+    width: 72vmax;
+    height: 72vmax;
+  }
+  .atmo-light {
+    background:
+      linear-gradient(
+        112deg,
+        transparent 10%,
+        rgba(255, 255, 255, 0.36) 26%,
+        transparent 42%
+      ),
+      linear-gradient(
+        112deg,
+        transparent 56%,
+        rgba(255, 255, 255, 0.26) 68%,
+        transparent 80%
+      );
+  }
+
+  /* Prevent iOS zoom on form focus by ensuring at least 16px text */
+  input, select, textarea, .form-control {
+    font-size: 16px !important;
+  }
+  .scorecard-step-button {
+    gap: 6px;
+    flex-direction: column;
+    padding: 12px 6px;
+    min-height: 72px;
+    justify-content: center;
+    text-align: center;
+  }
+  .scorecard-step-number {
+    width: 28px;
+    height: 28px;
+    flex-basis: 28px;
+    font-size: 12px;
+  }
+  .scorecard-step-title {
+    font-size: 12px;
+    line-height: 1.3;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .scorecard-step-caption {
+    display: none;
+  }
+  .scorecard-step-item.is-active::before {
+    left: 8px;
+    right: 8px;
+  }
+  .scorecard-sheet {
+    padding: 22px 18px;
+    border-radius: 20px;
+  }
+  .brand-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+  .page-description,
+  .section-description {
+    font-size: 16px;
+  }
+  .choice-option {
+    min-height: 96px;
+    padding: 14px 15px;
+  }
+  .form-actions {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .form-actions > :last-child {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand-subtitle { font-size: 11.5px; }
+  .brand-name { font-size: 12px; }
+}
+
+/* Accessibility: prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Print Layout */
+@media print {
+  body, .app-shell { background: #FFFFFF !important; color: #000000 !important; }
+  .atmosphere { display: none !important; }
+  .app-footer, .scorecard-steps, .page-intro, .no-print, .top-navbar-wrapper { display: none !important; }
+  main { padding: 0 !important; max-width: 100% !important; }
+  .scorecard-sheet, .liquid-glass-card, .summary-card {
+    background: #FFFFFF !important;
+    border: 1px solid #CCCCCC !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    break-inside: avoid;
+  }
+  .print-only { display: block !important; }
+}

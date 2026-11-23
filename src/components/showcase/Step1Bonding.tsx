@@ -1,0 +1,702 @@
+import * as React from 'react'
+import { motion, useReducedMotion } from 'motion/react'
+import {
+  User,
+  MapPin,
+  Users,
+  Calendar,
+  Target,
+  Handshake,
+  ArrowRight,
+} from 'lucide-react'
+import { LiquidInput } from '@/components/ui/Input'
+import { LiquidDatePicker } from '@/components/ui/DatePicker'
+import { LiquidChoiceCardGroup } from '@/components/ui/ChoiceCard'
+import { LiquidTextarea } from '@/components/ui/Textarea'
+import { ScoreMetricCard } from '@/components/ui/ScoreMetricCard'
+import { ScoreChartCard } from '@/components/ui/ScoreChartCard'
+import { BONDING_RUBRICS } from '@/data/rubrics'
+import { calculateWeightedScore, type VisitFormData } from '@/types/form'
+
+// Spring overshoot untuk fase mengembang (iOS-like)
+const TAP_SPRING: [number, number, number, number] = [0.34, 1.56, 0.64, 1]
+
+// Minimal SaaS CTA: flat Steel Blue tanpa glow/border, radius 12px, elevasi
+// halus. Spring press 0.95 -> 1.02 -> 1, panah bergeser saat disentuh.
+const MinimalCta: React.FC<{
+  onClick: () => void
+  children: React.ReactNode
+}> = ({ onClick, children }) => {
+  const [pressed, setPressed] = React.useState(false)
+  const lastActivateRef = React.useRef(0)
+  const reducedMotion = useReducedMotion()
+  const tapFx = !reducedMotion
+
+  // Debounce 400ms mencegah double-tap memicu navigasi ganda
+  const handleClick = () => {
+    const now = performance.now()
+
+    if (now - lastActivateRef.current < 400) return
+
+    lastActivateRef.current = now
+    onClick()
+  }
+
+  return (
+    <motion.button
+      type="button"
+      initial={false}
+      animate={
+        tapFx
+          ? pressed
+            ? { scale: 0.95 }
+            : { scale: [0.95, 1.02, 1] }
+          : undefined
+      }
+      transition={
+        tapFx
+          ? pressed
+            ? { duration: 0.1, ease: 'easeOut' }
+            : { duration: 0.3, times: [0, 0.45, 1], ease: [TAP_SPRING, 'easeOut'] }
+          : undefined
+      }
+      onPointerDown={() => tapFx && setPressed(true)}
+      onPointerUp={() => setPressed(false)}
+      onPointerLeave={() => setPressed(false)}
+      onPointerCancel={() => setPressed(false)}
+      onClick={handleClick}
+      className="relative inline-flex min-h-[44px] sm:min-h-[48px] cursor-pointer select-none items-center justify-center gap-2 rounded-full sm:rounded-xl bg-gradient-to-b from-[#4A94C9] to-[#317CB3] px-4 sm:px-6 text-[13px] sm:text-sm font-semibold text-white shadow-[0_1px_2px_rgba(24,35,51,0.12)] outline-none transition-colors duration-150 hover:from-[#4189BE] hover:to-[#2B6FA0] active:from-[#366899] active:to-[#1E628F] focus-visible:ring-2 focus-visible:ring-[#317CB3]/40 focus-visible:ring-offset-2"
+    >
+      {children}
+
+      <motion.span
+        aria-hidden="true"
+        animate={tapFx ? { x: pressed ? 3 : 0 } : undefined}
+        transition={{ duration: 0.15, ease: 'easeOut' }}
+        className="inline-flex shrink-0"
+      >
+        <ArrowRight className="w-4 h-4" />
+      </motion.span>
+    </motion.button>
+  )
+}
+
+interface Step1BondingProps {
+  formData: VisitFormData
+  updateFormData: (fields: Partial<VisitFormData>) => void
+  onNext: () => void
+  errors?: Record<string, string>
+}
+
+const isScoreSet = (score: number | 'NA') =>
+  score === 'NA' || (typeof score === 'number' && score >= 1 && score <= 5)
+
+export const Step1Bonding: React.FC<Step1BondingProps> = ({
+  formData,
+  updateFormData,
+  onNext,
+  errors = {},
+}) => {
+  const [purposeError, setPurposeError] = React.useState(false)
+  const [scoreErrors, setScoreErrors] = React.useState<Record<string, string>>({})
+  const [localErrors, setLocalErrors] = React.useState<Record<string, string>>({})
+
+  // PERHITUNGAN SKOR BONDING
+  const bondingCalculation = React.useMemo(() => {
+    return calculateWeightedScore(
+      [formData.bondScore1, formData.bondScore2],
+      [60, 40]
+    )
+  }, [formData.bondScore1, formData.bondScore2])
+
+  // DATA VISUALISASI SKOR
+  const chartItems = [
+    {
+      id: 'bond1',
+      name: '1. Two-Way Communication',
+      weight: 60,
+      value: formData.bondScore1,
+    },
+    {
+      id: 'bond2',
+      name: '2. Interaction Intensity',
+      weight: 40,
+      value: formData.bondScore2,
+    },
+  ]
+
+  // Indikator bonding yang sudah dinilai (skor 1-5), untuk KPI real-time
+  const ratedCount = chartItems.filter(
+    (item) =>
+      typeof item.value === 'number' && item.value >= 1 && item.value <= 5
+  ).length
+
+  // AUTO SLIDE KE INDIKATOR BERIKUTNYA begitu satu skor selesai diisi.
+  // Hanya terpicu saat transisi kosong -> terisi, agar revisi skor tidak menggulir paksa.
+  const wasSetRef = React.useRef({
+    bondScore1: isScoreSet(formData.bondScore1),
+    bondScore2: isScoreSet(formData.bondScore2),
+  })
+
+  const scrollToMetric = (fieldId: string) => {
+    setTimeout(() => {
+      document.getElementById(fieldId)?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      })
+    }, 400)
+  }
+
+  const handleScoreSelected = (
+    key: keyof typeof wasSetRef.current,
+    nextElementId: string | null
+  ) => {
+    const wasSet = wasSetRef.current[key]
+
+    wasSetRef.current[key] = true
+
+    if (!wasSet && nextElementId) {
+      scrollToMetric(nextElementId)
+    }
+  }
+
+  // AUTO SCROLL DAN FOCUS
+  const focusInvalidField = (fieldId: string) => {
+    requestAnimationFrame(() => {
+      const wrapper = document.getElementById(fieldId)
+
+      if (!wrapper) return
+
+      wrapper.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      })
+
+      const input = wrapper.querySelector(
+        'button.score-option, input, textarea, button'
+      ) as HTMLElement | null
+
+      if (input) {
+        setTimeout(() => input.focus(), 400)
+      }
+    })
+  }
+
+  // VALIDASI SEBELUM MELANJUTKAN
+  const handleNext = () => {
+
+    // 1. VALIDASI TANGGAL KUNJUNGAN
+    if (!formData.visitDate) {
+      setLocalErrors((prev) => ({
+        ...prev,
+        visitDate: 'Tanggal kunjungan wajib dipilih.',
+      }))
+
+      focusInvalidField('field-date')
+      return
+    }
+
+    setLocalErrors((prev) => ({
+      ...prev,
+      visitDate: '',
+    }))
+
+    // 2. VALIDASI INFORMASI KUNJUNGAN
+    const informationFields = [
+      {
+        key: 'pic',
+        value: formData.pic,
+        message: 'PIC Armada minimal 2 karakter.',
+      },
+      {
+        key: 'community',
+        value: formData.community,
+        message: 'Nama komunitas minimal 2 karakter.',
+      },
+      {
+        key: 'location',
+        value: formData.location,
+        message: 'Lokasi kunjungan minimal 2 karakter.',
+      },
+    ]
+
+    const newErrors: Record<string, string> = {}
+
+    informationFields.forEach((field) => {
+      if (field.value.trim().length < 2) {
+        newErrors[field.key] = field.message
+      }
+    })
+
+    setLocalErrors((prev) => ({
+      ...prev,
+      pic: newErrors.pic || '',
+      community: newErrors.community || '',
+      location: newErrors.location || '',
+    }))
+
+    if (Object.keys(newErrors).length > 0) {
+      const firstInvalid = informationFields.find(
+        (field) => newErrors[field.key]
+      )
+
+      if (firstInvalid) {
+        focusInvalidField(`field-${firstInvalid.key}`)
+      }
+
+      return
+    }
+
+    // 3. VALIDASI TUJUAN KEGIATAN
+    if (!formData.purpose) {
+      setPurposeError(true)
+      focusInvalidField('field-purpose')
+      return
+    }
+
+    setPurposeError(false)
+
+    // 4. VALIDASI PENILAIAN BONDING
+    const newScoreErrors: Record<string, string> = {}
+
+    const validScore = (score: number | 'NA' | null | undefined) => {
+      return (
+        score === 'NA' ||
+        (typeof score === 'number' && score >= 1 && score <= 5)
+      )
+    }
+
+    if (!validScore(formData.bondScore1)) {
+      newScoreErrors.bondScore1 =
+        'Silakan pilih skor untuk Two-Way Communication.'
+    }
+
+    if (!validScore(formData.bondScore2)) {
+      newScoreErrors.bondScore2 =
+        'Silakan pilih skor untuk Interaction Intensity.'
+    }
+
+    setScoreErrors(newScoreErrors)
+
+    if (Object.keys(newScoreErrors).length > 0) {
+      if (newScoreErrors.bondScore1) {
+        focusInvalidField('metric-bond1')
+      } else {
+        focusInvalidField('metric-bond2')
+      }
+
+      return
+    }
+
+    // 5. VALIDASI CATATAN UMUM
+    if (formData.bondNote.trim().length < 2) {
+      setLocalErrors((prev) => ({
+        ...prev,
+        bondNote: 'Catatan umum kunjungan wajib diisi minimal 2 karakter.',
+      }))
+
+      focusInvalidField('field-bondNote')
+      return
+    }
+
+    setLocalErrors((prev) => ({
+      ...prev,
+      bondNote: '',
+    }))
+
+    // 6. LANJUT: jeda singkat agar animasi tap selesai sebelum pindah section
+    window.setTimeout(() => onNext(), 240)
+  }
+
+  return (
+    <div className="form-step-content space-y-7">
+
+      {/* SECTION HEADER */}
+      <div>
+        <div className="section-kicker mb-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#317CB3] bg-[#E8F3FB] border border-[#317CB3]/20 px-3 py-1 rounded-lg">
+          <Calendar className="w-3.5 h-3.5 text-[#168B80]" aria-hidden="true" />
+          <span>Bagian 1 dari 3</span>
+        </div>
+
+        <h2 className="section-heading">
+          Informasi Kunjungan & Penilaian Bonding
+        </h2>
+
+        <p className="section-description mt-1.5">
+          Catat identitas kunjungan lapangan tim BTL dan evaluasi kualitas interaksi awal dengan komunitas.
+        </p>
+      </div>
+
+      {/* INFORMASI KUNJUNGAN */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
+
+        {/* TANGGAL */}
+        <div id="field-date">
+          <LiquidDatePicker
+            label={
+              <span className="form-label">
+                <Calendar className="w-4 h-4 text-[#168B80]" aria-hidden="true" />
+                <span>Tanggal Kunjungan</span>
+              </span>
+            }
+            value={formData.visitDate}
+            onChange={(date) => {
+              updateFormData({ visitDate: date })
+
+              setLocalErrors((prev) => ({
+                ...prev,
+                visitDate: '',
+              }))
+            }}
+            error={localErrors.visitDate || errors.visitDate}
+          />
+        </div>
+
+        {/* PIC ARMADA */}
+        <div id="field-pic">
+          <LiquidInput
+            label={
+              <span className="form-label">
+                <User className="w-4 h-4 text-[#168B80]" aria-hidden="true" />
+                <span>PIC Armada</span>
+              </span>
+            }
+            placeholder="Contoh: Budi Santoso (Armada Kudus)"
+            prefixIcon={<User className="w-4 h-4 text-[#317CB3]" />}
+            value={formData.pic}
+            onChange={(e) => {
+              updateFormData({ pic: e.target.value })
+
+              if (e.target.value.trim().length >= 2) {
+                setLocalErrors((prev) => ({
+                  ...prev,
+                  pic: '',
+                }))
+              }
+            }}
+            clearable
+            onClear={() => updateFormData({ pic: '' })}
+            error={localErrors.pic || errors.pic}
+          />
+        </div>
+
+        {/* NAMA KOMUNITAS */}
+        <div id="field-community">
+          <LiquidInput
+            label={
+              <span className="form-label">
+                <Users className="w-4 h-4 text-[#168B80]" aria-hidden="true" />
+                <span>Nama Komunitas</span>
+              </span>
+            }
+            placeholder="Contoh: Komunitas Kretek & Budaya Kudus"
+            prefixIcon={<Users className="w-4 h-4 text-[#317CB3]" />}
+            value={formData.community}
+            onChange={(e) => {
+              updateFormData({ community: e.target.value })
+
+              if (e.target.value.trim().length >= 2) {
+                setLocalErrors((prev) => ({
+                  ...prev,
+                  community: '',
+                }))
+              }
+            }}
+            clearable
+            onClear={() => updateFormData({ community: '' })}
+            error={localErrors.community || errors.community}
+          />
+        </div>
+
+        {/* LOKASI KUNJUNGAN */}
+        <div id="field-location">
+          <LiquidInput
+            label={
+              <span className="form-label">
+                <MapPin className="w-4 h-4 text-[#168B80]" aria-hidden="true" />
+                <span>Lokasi Kunjungan</span>
+              </span>
+            }
+            placeholder="Contoh: Pendopo Pusat Komunitas, Kudus"
+            prefixIcon={<MapPin className="w-4 h-4 text-[#317CB3]" />}
+            value={formData.location}
+            onChange={(e) => {
+              updateFormData({ location: e.target.value })
+
+              if (e.target.value.trim().length >= 2) {
+                setLocalErrors((prev) => ({
+                  ...prev,
+                  location: '',
+                }))
+              }
+            }}
+            clearable
+            onClear={() => updateFormData({ location: '' })}
+            error={localErrors.location || errors.location}
+          />
+        </div>
+
+      </div>
+
+      {/* TUJUAN KEGIATAN */}
+      <div id="field-purpose">
+        <LiquidChoiceCardGroup
+          label={
+            <span className="form-label">
+              <Target className="w-4 h-4 text-[#168B80]" aria-hidden="true" />
+              <span>Tujuan Kegiatan Kunjungan</span>
+            </span>
+          }
+          value={formData.purpose}
+          onChange={(val) => {
+            updateFormData({ purpose: val as 'bonding' | 'program' })
+            setPurposeError(false)
+          }}
+          columns={2}
+          items={[
+            {
+              id: 'bonding',
+              title: 'Bonding (Menjalin Kedekatan)',
+              description:
+                'Kunjungan rutin untuk menjaga komunikasi, silaturahmi, dan hubungan baik dengan pengurus komunitas.',
+              icon: (
+                <div className="w-11 h-11 rounded-xl bg-[#E8F3FB] text-[#317CB3] flex items-center justify-center shrink-0">
+                  <Handshake className="w-5 h-5" />
+                </div>
+              ),
+              badge: (
+                <span className="choice-caption caption-amber">
+                  Alur Singkat
+                </span>
+              ),
+            },
+            {
+              id: 'program',
+              title: 'Diskusi Membahas Program',
+              description:
+                'Kunjungan untuk membahas ide gagasan, rencana kolaborasi, kebutuhan sponsor, atau evaluasi kegiatan bersama.',
+              icon: (
+                <div className="w-11 h-11 rounded-xl bg-[#E7F6F3] text-[#168B80] flex items-center justify-center shrink-0">
+                  <Users className="w-5 h-5" />
+                </div>
+              ),
+              badge: (
+                <span className="choice-caption caption-violet">
+                  Lanjut DCS
+                </span>
+              ),
+            },
+          ]}
+        />
+
+        {purposeError && (
+          <p className="text-xs text-red-500 mt-2">
+            Silakan pilih tujuan kegiatan kunjungan sebelum melanjutkan.
+          </p>
+        )}
+      </div>
+
+      {/* PENILAIAN BONDING */}
+      <div className="space-y-4 pt-5 section-divider">
+
+        <div className="flex items-center justify-between pb-2 border-b border-slate-200/70">
+          <div>
+            <h3 className="text-lg font-bold text-[#182333]">
+              Penilaian Kualitas Interaksi Bonding
+            </h3>
+
+            <p className="text-xs text-[#526176] mt-0.5">
+              Skor 1–5 berdasarkan bukti nyata selama interaksi berlangsung. Bobot: Two-Way 60%, Intensity 40%.
+            </p>
+          </div>
+        </div>
+
+        <div className="space-y-4">
+
+          {/* INDIKATOR 1 */}
+          <div id="metric-bond1">
+            <ScoreMetricCard
+              id="bond1"
+              number={1}
+              title="Two-Way Communication"
+              weight={60}
+              description="Sejauh mana komunikasi berlangsung dua arah secara timbal balik antara tim BTL dan komunitas."
+              rubrics={BONDING_RUBRICS.bondScore1}
+              value={formData.bondScore1}
+              onChange={(val) => {
+                updateFormData({ bondScore1: val })
+                handleScoreSelected('bondScore1', 'metric-bond2')
+
+                setScoreErrors((prev) => ({
+                  ...prev,
+                  bondScore1: '',
+                }))
+              }}
+              evidence={formData.bondEvidence1}
+              onEvidenceChange={(val) =>
+                updateFormData({ bondEvidence1: val })
+              }
+              evidencePlaceholder="Contoh: komunitas aktif bertanya dan menyampaikan pendapat."
+              showEvidence={true}
+            />
+
+            {scoreErrors.bondScore1 && (
+              <p className="text-xs text-red-500 mt-2">
+                {scoreErrors.bondScore1}
+              </p>
+            )}
+          </div>
+
+          {/* INDIKATOR 2 */}
+          <div id="metric-bond2">
+            <ScoreMetricCard
+              id="bond2"
+              number={2}
+              title="Interaction Intensity"
+              weight={40}
+              description="Tingkat keaktifan interaksi selama kunjungan, bukan sekadar durasi fisik waktu pertemuan."
+              rubrics={BONDING_RUBRICS.bondScore2}
+              value={formData.bondScore2}
+              onChange={(val) => {
+                updateFormData({ bondScore2: val })
+                handleScoreSelected('bondScore2', 'footer-step1')
+
+                setScoreErrors((prev) => ({
+                  ...prev,
+                  bondScore2: '',
+                }))
+              }}
+              evidence={formData.bondEvidence2}
+              onEvidenceChange={(val) =>
+                updateFormData({ bondEvidence2: val })
+              }
+              evidencePlaceholder="Contoh: interaksi berlangsung aktif sepanjang kunjungan."
+              showEvidence={true}
+            />
+
+            {scoreErrors.bondScore2 && (
+              <p className="text-xs text-red-500 mt-2">
+                {scoreErrors.bondScore2}
+              </p>
+            )}
+          </div>
+
+        </div>
+      </div>
+
+      {/* REAL-TIME SCORE */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+
+        <div className="kpi-box kpi-highlight">
+          <span className="block text-xs font-semibold text-[#246794]">
+            Bonding Interaction Score
+          </span>
+
+          <div className="text-2xl font-bold text-[#317CB3] mt-1 tabular-nums">
+            {bondingCalculation.score?.toFixed(1) ?? '-'}{' '}
+            <span className="text-xs font-normal text-slate-500">
+              / 100
+            </span>
+          </div>
+
+          <p className="text-xs text-slate-600 mt-1">
+            Skor tertimbang otomatis
+          </p>
+        </div>
+
+        <div className="kpi-box">
+          <span className="block text-xs font-semibold text-slate-600">
+            Jumlah Indikator
+          </span>
+
+          <div className="text-2xl font-bold text-black mt-1 tabular-nums">
+            {ratedCount} / 2
+          </div>
+
+          <p className="text-xs text-slate-500 mt-1">
+            {ratedCount === 2
+              ? 'Seluruh indikator bonding dinilai'
+              : `${2 - ratedCount} indikator belum dinilai`}
+          </p>
+        </div>
+
+        <div className="kpi-box">
+          <span className="block text-xs font-semibold text-slate-600">
+            Alur Langkah Berikutnya
+          </span>
+
+          <div className="text-sm font-semibold text-[#317CB3] mt-1 truncate">
+            {formData.purpose === 'program'
+              ? 'Section 2 · Evaluasi DCS'
+              : formData.purpose === 'bonding'
+                ? 'Section 3 · Ringkasan & Kirim'
+                : 'Menunggu Pilihan Tujuan'}
+          </div>
+
+          <p className="text-xs text-slate-500 mt-1">
+            {formData.purpose === 'program'
+              ? 'Mengevaluasi 4 pilar program DCS'
+              : formData.purpose === 'bonding'
+                ? 'Langsung verifikasi & simpan data'
+                : 'Pilih tujuan kegiatan terlebih dahulu!'}
+          </p>
+        </div>
+
+      </div>
+
+      {/* VISUALISASI SKOR */}
+      <ScoreChartCard
+        title="Visualisasi Skor Interaksi Bonding"
+        subtitle="Biru menunjukkan skor yang diperoleh; abu-abu menunjukkan sisa bobot."
+        items={chartItems}
+        totalScore={bondingCalculation.score}
+      />
+
+      {/* CATATAN UMUM KUNJUNGAN - WAJIB */}
+      <div id="field-bondNote">
+        <LiquidTextarea
+          label="Catatan Umum Kunjungan (WAJIB)"
+          placeholder="Contoh: kunjungan berjalan baik, pengurus menyambut positif..."
+          value={formData.bondNote}
+          onChange={(e) => {
+            updateFormData({ bondNote: e.target.value })
+
+            if (e.target.value.trim().length >= 2) {
+              setLocalErrors((prev) => ({
+                ...prev,
+                bondNote: '',
+              }))
+            }
+          }}
+          maxLength={300}
+          showCharCount
+        />
+
+        {localErrors.bondNote && (
+          <p className="text-xs text-red-500 mt-1.5">
+            {localErrors.bondNote}
+          </p>
+        )}
+      </div>
+
+      {/* ACTION FOOTER */}
+      <div
+        id="footer-step1"
+        className="form-actions flex items-center justify-between gap-3 pt-5 border-t border-slate-200/70"
+      >
+
+        <span className="text-xs text-[#526176]">
+          Pastikan data kunjungan terisi lengkap sebelum melanjutkan.
+        </span>
+
+        <MinimalCta onClick={handleNext}>
+          {formData.purpose === 'program'
+            ? 'Lanjut ke DCS'
+            : 'Lanjut ke Output'}
+        </MinimalCta>
+
+      </div>
+
+    </div>
+  )
+}
