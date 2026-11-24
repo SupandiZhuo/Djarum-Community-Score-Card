@@ -30,7 +30,7 @@ const scoreCategory = (score: number | null) => {
   return 'Perlu Peningkatan'
 }
 
-export const ScoreChartCard: React.FC<ScoreChartCardProps> = ({
+const ScoreChartCardBase: React.FC<ScoreChartCardProps> = ({
   title,
   subtitle,
   items,
@@ -181,3 +181,5 @@ export const ScoreChartCard: React.FC<ScoreChartCardProps> = ({
     </div>
   )
 }
+
+export const ScoreChartCard = React.memo(ScoreChartCardBase)

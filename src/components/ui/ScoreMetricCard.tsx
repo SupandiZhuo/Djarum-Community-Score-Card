@@ -27,7 +27,7 @@ export interface ScoreMetricCardProps {
   className?: string
 }
 
-export const ScoreMetricCard: React.FC<ScoreMetricCardProps> = ({
+const ScoreMetricCardBase: React.FC<ScoreMetricCardProps> = ({
   id,
   number,
   title,
@@ -219,3 +219,5 @@ export const ScoreMetricCard: React.FC<ScoreMetricCardProps> = ({
     </div>
   )
 }
+
+export const ScoreMetricCard = React.memo(ScoreMetricCardBase)

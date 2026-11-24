@@ -110,7 +110,7 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
   }, [formData.bondScore1, formData.bondScore2])
 
   // DATA VISUALISASI SKOR
-  const chartItems = [
+  const chartItems = React.useMemo(() => [
     {
       id: 'bond1',
       name: '1. Two-Way Communication',
@@ -123,7 +123,7 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
       weight: 40,
       value: formData.bondScore2,
     },
-  ]
+  ], [formData.bondScore1, formData.bondScore2])
 
   // Indikator bonding yang sudah dinilai (skor 1-5), untuk KPI real-time
   const ratedCount = chartItems.filter(
@@ -138,16 +138,16 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
     bondScore2: isScoreSet(formData.bondScore2),
   })
 
-  const scrollToMetric = (fieldId: string) => {
+  const scrollToMetric = React.useCallback((fieldId: string) => {
     setTimeout(() => {
       document.getElementById(fieldId)?.scrollIntoView({
         behavior: 'smooth',
         block: 'center',
       })
     }, 400)
-  }
+  }, [])
 
-  const handleScoreSelected = (
+  const handleScoreSelected = React.useCallback((
     key: keyof typeof wasSetRef.current,
     nextElementId: string | null
   ) => {
@@ -158,7 +158,36 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
     if (!wasSet && nextElementId) {
       scrollToMetric(nextElementId)
     }
-  }
+  }, [scrollToMetric])
+
+  // Handler stabil per kartu metrik: ScoreMetricCard di-memo, jadi mengetik di
+  // satu bukti tidak me-render ulang kartu lain dan gauge-nya.
+  const metricHandlers = React.useMemo(() => ({
+    bondScore1: {
+      onChange: (val: number | 'NA') => {
+        updateFormData({ bondScore1: val })
+        handleScoreSelected('bondScore1', 'metric-bond2')
+
+        setScoreErrors((prev) => ({
+          ...prev,
+          bondScore1: '',
+        }))
+      },
+      onEvidenceChange: (val: string) => updateFormData({ bondEvidence1: val }),
+    },
+    bondScore2: {
+      onChange: (val: number | 'NA') => {
+        updateFormData({ bondScore2: val })
+        handleScoreSelected('bondScore2', 'footer-step1')
+
+        setScoreErrors((prev) => ({
+          ...prev,
+          bondScore2: '',
+        }))
+      },
+      onEvidenceChange: (val: string) => updateFormData({ bondEvidence2: val }),
+    },
+  }), [updateFormData, handleScoreSelected])
 
   // AUTO SCROLL DAN FOCUS
   const focusInvalidField = (fieldId: string) => {
@@ -202,28 +231,31 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
     }))
 
     // 2. VALIDASI INFORMASI KUNJUNGAN
-    const informationFields = [
+    const informationFields: { key: string; value: string; minLength: number; message: string }[] = [
       {
         key: 'pic',
         value: formData.pic,
+        minLength: 2,
         message: 'PIC Armada minimal 2 karakter.',
       },
       {
         key: 'community',
         value: formData.community,
+        minLength: 2,
         message: 'Nama komunitas minimal 2 karakter.',
       },
       {
         key: 'location',
         value: formData.location,
-        message: 'Lokasi kunjungan minimal 2 karakter.',
+        minLength: 3,
+        message: 'Lokasi kunjungan minimal 3 karakter.',
       },
     ]
 
     const newErrors: Record<string, string> = {}
 
     informationFields.forEach((field) => {
-      if (field.value.trim().length < 2) {
+      if (field.value.trim().length < field.minLength) {
         newErrors[field.key] = field.message
       }
     })
@@ -523,25 +555,15 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
               description="Sejauh mana komunikasi berlangsung dua arah secara timbal balik antara tim BTL dan komunitas."
               rubrics={BONDING_RUBRICS.bondScore1}
               value={formData.bondScore1}
-              onChange={(val) => {
-                updateFormData({ bondScore1: val })
-                handleScoreSelected('bondScore1', 'metric-bond2')
-
-                setScoreErrors((prev) => ({
-                  ...prev,
-                  bondScore1: '',
-                }))
-              }}
+              onChange={metricHandlers.bondScore1.onChange}
               evidence={formData.bondEvidence1}
-              onEvidenceChange={(val) =>
-                updateFormData({ bondEvidence1: val })
-              }
+              onEvidenceChange={metricHandlers.bondScore1.onEvidenceChange}
               evidencePlaceholder="Contoh: komunitas aktif bertanya dan menyampaikan pendapat."
               showEvidence={true}
             />
 
             {scoreErrors.bondScore1 && (
-              <p className="text-xs text-red-500 mt-2">
+              <p role="alert" className="text-xs text-red-500 mt-2">
                 {scoreErrors.bondScore1}
               </p>
             )}
@@ -557,25 +579,15 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
               description="Tingkat keaktifan interaksi selama kunjungan, bukan sekadar durasi fisik waktu pertemuan."
               rubrics={BONDING_RUBRICS.bondScore2}
               value={formData.bondScore2}
-              onChange={(val) => {
-                updateFormData({ bondScore2: val })
-                handleScoreSelected('bondScore2', 'footer-step1')
-
-                setScoreErrors((prev) => ({
-                  ...prev,
-                  bondScore2: '',
-                }))
-              }}
+              onChange={metricHandlers.bondScore2.onChange}
               evidence={formData.bondEvidence2}
-              onEvidenceChange={(val) =>
-                updateFormData({ bondEvidence2: val })
-              }
+              onEvidenceChange={metricHandlers.bondScore2.onEvidenceChange}
               evidencePlaceholder="Contoh: interaksi berlangsung aktif sepanjang kunjungan."
               showEvidence={true}
             />
 
             {scoreErrors.bondScore2 && (
-              <p className="text-xs text-red-500 mt-2">
+              <p role="alert" className="text-xs text-red-500 mt-2">
                 {scoreErrors.bondScore2}
               </p>
             )}

@@ -20,11 +20,11 @@ Core tokens and component styles are in `src/index.css`. Dark mode remains avail
 
 - Step 1 — Visit information, Bonding evaluation (60/40 weighting)
 - Step 2 — DCS Program evaluation, conditional by visit purpose, supports N/A scoring
-- Step 3 — Review, CSV export, print and local demo submit
+- Step 3 — Review and submit; the report is saved to Google Sheets via Apps Script and shows a reference number
 - Interactive component catalog
 - Responsive, accessible inputs, choice cards, date picker, score selector and stepper
 
-The score calculations, branching logic, preset data, CSV export and other existing functionality are preserved. **The Submit button is a local demonstration, not a backend save**; download the CSV to keep data.
+The score calculations, branching logic, preset data and other existing functionality are preserved. **The Submit button saves the report to Google Sheets** (Apps Script endpoint configured in `src/lib/googleSheets.ts`); there is no CSV export, so submit only real visit reports, not test entries.
 
 ## Run locally
 

@@ -3,24 +3,13 @@
 :root {
   color-scheme: light;
   /* Brand colors */
-  --brand-primary: #317CB3;
-  --brand-deep: #1E628F;
   --brand-teal: #168B80;
-  --brand-charcoal: #182333;
-  --brand-slate: #526176;
-  --brand-border: #DCE4EE;
-
-  /* Aliases */
   --brand-blue: #317CB3;
   --brand-blue-hover: #1E628F;
-  --brand-blue-subtle: #E8F3FB;
-  --brand-blue-border: rgba(49, 124, 179, 0.35);
-  --brand-black: #182333;
   --ink: #182333;
   --muted: #526176;
   --border: #DCE4EE;
   --field-border: #7C8DA0;
-  --page: #F8FBFF;
   --sheet: #FFFFFF;
   --soft: #F8FAFB;
   --blue-soft: #E8F3FB;
@@ -28,16 +17,7 @@
   /* Surface colors */
   --card-surface: rgba(255, 255, 255, 0.88);
   --nav-surface: rgba(255, 255, 255, 0.72);
-  --input-surface: rgba(255, 255, 255, 0.90);
   --selected-primary: #E8F3FB;
-  --selected-teal: #E7F6F3;
-
-  /* Subtle glassmorphism tokens */
-  --surface-glass: rgba(255, 255, 255, 0.88);
-  --surface-glass-border: rgba(255, 255, 255, 0.82);
-  --surface-glass-blur: 16px;
-  --surface-shadow: 0 8px 32px rgba(36, 78, 125, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.72);
-  --surface-shadow-hover: 0 12px 36px rgba(36, 78, 125, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.85);
 
   /* Form control tokens */
   --input-bg: rgba(255, 255, 255, 0.90);
@@ -99,9 +79,14 @@
 }
 
 /* Jelly blur blobs: static Gaussian blur (composited once), movement is
-   transform-only so the browser never re-rasterizes the gradient. */
+   transform-only so the browser never re-rasterizes the gradient. The organic
+   jelly wobble lives in per-axis scale inside the same keyframes; border-radius
+   morphing was measured to force per-frame main-thread paint (~96% of the
+   animation's main-thread cost, see perf profile), so blobs keep a fixed
+   irregular radius instead. */
 .atmo-blob {
   filter: blur(80px);
+  border-radius: 46% 54% 58% 42% / 52% 44% 56% 48%;
 }
 
 /* Steel Blue, left edge */
@@ -116,9 +101,7 @@
     rgba(70, 130, 180, 0.18) 55%,
     transparent 72%
   );
-  animation:
-    blob-path-1 26s ease-in-out infinite -8s,
-    blob-morph-a 15s ease-in-out infinite -4s;
+  animation: blob-path-1 26s ease-in-out infinite -8s;
 }
 
 /* Deep Steel Blue, lower-left, the dominant pool */
@@ -127,15 +110,14 @@
   bottom: -24%;
   width: 62vmax;
   height: 62vmax;
+  border-radius: 55% 45% 42% 58% / 46% 55% 45% 54%;
   background: radial-gradient(
     circle at 50% 50%,
     rgba(54, 104, 153, 0.5),
     rgba(54, 104, 153, 0.16) 55%,
     transparent 72%
   );
-  animation:
-    blob-path-2 30s ease-in-out infinite -13s,
-    blob-morph-b 19s ease-in-out infinite -9s;
+  animation: blob-path-2 30s ease-in-out infinite -13s;
 }
 
 /* Soft Cyan, right-middle */
@@ -144,15 +126,14 @@
   top: 24%;
   width: 56vmax;
   height: 56vmax;
+  border-radius: 50% 50% 60% 40% / 55% 45% 52% 48%;
   background: radial-gradient(
     circle at 50% 50%,
     rgba(120, 199, 214, 0.48),
     rgba(120, 199, 214, 0.16) 55%,
     transparent 72%
   );
-  animation:
-    blob-path-3 22s ease-in-out infinite -17s,
-    blob-morph-a 13s ease-in-out infinite -2s;
+  animation: blob-path-3 22s ease-in-out infinite -17s;
 }
 
 /* Pastel Lavender, upper-right; supporting tone only */
@@ -161,15 +142,14 @@
   top: -26%;
   width: 60vmax;
   height: 60vmax;
+  border-radius: 42% 58% 52% 48% / 58% 42% 55% 45%;
   background: radial-gradient(
     circle at 50% 50%,
     rgba(181, 168, 234, 0.42),
     rgba(181, 168, 234, 0.14) 55%,
     transparent 72%
   );
-  animation:
-    blob-path-4 34s ease-in-out infinite -21s,
-    blob-morph-b 17s ease-in-out infinite -6s;
+  animation: blob-path-4 34s ease-in-out infinite -21s;
 }
 
 /* Bright airy center so headings and cards keep their negative space.
@@ -215,94 +195,68 @@
 
 /* Movement paths: multi-waypoint loops that end where they start, so the
    motion never visibly resets. ease-in-out at each waypoint keeps every
-   direction change gentle. */
+   direction change gentle. Scale is per-axis (sx, sy) to keep the jelly
+   squash/stretch organic while staying compositor-only. */
 @keyframes blob-path-1 {
   0% {
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1, 1);
   }
   25% {
-    transform: translate3d(9%, -7%, 0) scale(1.1);
+    transform: translate3d(9%, -7%, 0) scale(1.12, 0.94);
   }
   50% {
-    transform: translate3d(-6%, 8%, 0) scale(0.92);
+    transform: translate3d(-6%, 8%, 0) scale(0.9, 1.08);
   }
   75% {
-    transform: translate3d(7%, 9%, 0) scale(1.06);
+    transform: translate3d(7%, 9%, 0) scale(1.08, 1.02);
   }
   100% {
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1, 1);
   }
 }
 
 @keyframes blob-path-2 {
   0% {
-    transform: translate3d(0, 0, 0) scale(1.04);
+    transform: translate3d(0, 0, 0) scale(1.04, 1.04);
   }
   30% {
-    transform: translate3d(10%, -6%, 0) scale(0.9);
+    transform: translate3d(10%, -6%, 0) scale(0.86, 1.1);
   }
   60% {
-    transform: translate3d(-8%, -10%, 0) scale(1.14);
+    transform: translate3d(-8%, -10%, 0) scale(1.16, 0.9);
   }
   100% {
-    transform: translate3d(0, 0, 0) scale(1.04);
+    transform: translate3d(0, 0, 0) scale(1.04, 1.04);
   }
 }
 
 @keyframes blob-path-3 {
   0% {
-    transform: translate3d(0, 0, 0) scale(0.96);
+    transform: translate3d(0, 0, 0) scale(0.96, 0.96);
   }
   35% {
-    transform: translate3d(-11%, 7%, 0) scale(1.12);
+    transform: translate3d(-11%, 7%, 0) scale(1.14, 0.92);
   }
   70% {
-    transform: translate3d(6%, -8%, 0) scale(0.94);
+    transform: translate3d(6%, -8%, 0) scale(0.9, 1.12);
   }
   100% {
-    transform: translate3d(0, 0, 0) scale(0.96);
+    transform: translate3d(0, 0, 0) scale(0.96, 0.96);
   }
 }
 
 @keyframes blob-path-4 {
   0% {
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1, 1);
   }
   30% {
-    transform: translate3d(-7%, 9%, 0) scale(1.08);
+    transform: translate3d(-7%, 9%, 0) scale(1.1, 0.92);
   }
   65% {
-    transform: translate3d(9%, 6%, 0) scale(0.9);
+    transform: translate3d(9%, 6%, 0) scale(0.88, 1.1);
   }
   100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-/* Organic morphing: irregular border-radius pairs, never a perfect circle */
-@keyframes blob-morph-a {
-  0%,
-  100% {
-    border-radius: 46% 54% 58% 42% / 52% 44% 56% 48%;
-  }
-  33% {
-    border-radius: 58% 42% 45% 55% / 45% 57% 43% 55%;
-  }
-  66% {
-    border-radius: 42% 58% 52% 48% / 58% 42% 55% 45%;
-  }
-}
-
-@keyframes blob-morph-b {
-  0%,
-  100% {
-    border-radius: 55% 45% 42% 58% / 46% 55% 45% 54%;
-  }
-  33% {
-    border-radius: 44% 56% 55% 45% / 57% 44% 58% 42%;
-  }
-  66% {
-    border-radius: 57% 43% 48% 52% / 42% 56% 44% 58%;
+    transform: translate3d(0, 0, 0) scale(1, 1);
   }
 }
 
@@ -855,27 +809,6 @@
   color: var(--muted);
 }
 
-/* Reusable Glass Panel Class */
-.liquid-glass-card,
-.liquid-glass-subtle {
-  background: var(--surface-glass);
-  border: 1px solid var(--surface-glass-border);
-  backdrop-filter: blur(var(--surface-glass-blur));
-  -webkit-backdrop-filter: blur(var(--surface-glass-blur));
-  box-shadow: var(--surface-shadow);
-  border-radius: 14px;
-}
-.liquid-glass-subtle {
-  background: rgba(255, 255, 255, 0.65);
-}
-.liquid-glass-interactive {
-  transition: border-color 180ms var(--ease-premium), background 180ms var(--ease-premium), transform 180ms var(--ease-premium);
-}
-.liquid-glass-interactive:hover {
-  border-color: var(--brand-blue);
-  transform: translateY(-1px);
-}
-
 /* Keyboard Focus Ring */
 :where(button, input, textarea, select, [role="radio"], [role="checkbox"]):focus-visible {
   outline: 2px solid var(--brand-blue);
@@ -1015,12 +948,11 @@
   .atmosphere { display: none !important; }
   .app-footer, .scorecard-steps, .page-intro, .no-print, .top-navbar-wrapper { display: none !important; }
   main { padding: 0 !important; max-width: 100% !important; }
-  .scorecard-sheet, .liquid-glass-card, .summary-card {
+  .scorecard-sheet, .summary-card {
     background: #FFFFFF !important;
     border: 1px solid #CCCCCC !important;
     box-shadow: none !important;
     backdrop-filter: none !important;
     break-inside: avoid;
   }
-  .print-only { display: block !important; }
 }

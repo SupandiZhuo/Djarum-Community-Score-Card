@@ -63,7 +63,7 @@ export const LiquidDatePicker: React.FC<LiquidDatePickerProps> = ({
     return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
   })
 
-  // Close on outside click
+  // Close on outside click or Escape
   React.useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
@@ -72,6 +72,19 @@ export const LiquidDatePicker: React.FC<LiquidDatePickerProps> = ({
     }
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
+
+  // Close on Escape key while the popover is open (attached on mount so an
+  // early Escape during first commit is never missed; closing an already
+  // closed popover is a no-op state update)
+  React.useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsOpen(false)
+      }
+    }
+    document.addEventListener('keydown', handleEscape)
+    return () => document.removeEventListener('keydown', handleEscape)
   }, [])
 
   // Days matrix
@@ -289,6 +302,7 @@ export const LiquidDatePicker: React.FC<LiquidDatePickerProps> = ({
             animate={{ opacity: 1, y: 0, height: 'auto' }}
             exit={{ opacity: 0, y: -4, height: 0 }}
             transition={{ duration: 0.18, ease: PREMIUM_EASING }}
+            role="alert"
             className="flex items-center gap-1.5 text-xs font-medium text-rose-500"
           >
             <AlertCircle className="w-3.5 h-3.5 shrink-0" />

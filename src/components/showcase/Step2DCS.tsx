@@ -52,16 +52,16 @@ export const Step2DCS: React.FC<Step2DCSProps> = ({
     dcsScore1: isScoreSet(formData.dcsScore1),
   })
 
-  const scrollToMetric = (fieldId: string) => {
+  const scrollToMetric = React.useCallback((fieldId: string) => {
     setTimeout(() => {
       document.getElementById(fieldId)?.scrollIntoView({
         behavior: 'smooth',
         block: 'center',
       })
     }, 400)
-  }
+  }, [])
 
-  const handleScoreSelected = (
+  const handleScoreSelected = React.useCallback((
     key: keyof typeof wasSetRef.current,
     nextElementId: string | null
   ) => {
@@ -72,10 +72,63 @@ export const Step2DCS: React.FC<Step2DCSProps> = ({
     if (!wasSet && nextElementId) {
       scrollToMetric(nextElementId)
     }
-  }
+  }, [scrollToMetric])
+
+  // Handler stabil per kartu metrik: ScoreMetricCard di-memo, jadi mengetik di
+  // satu bukti tidak me-render ulang kartu lain dan gauge-nya.
+  const metricHandlers = React.useMemo(() => ({
+    dcsScore3: {
+      onChange: (val: number | 'NA') => {
+        updateFormData({ dcsScore3: val })
+        handleScoreSelected('dcsScore3', 'metric-dcs4')
+
+        setScoreErrors((prev) => ({
+          ...prev,
+          dcsScore3: '',
+        }))
+      },
+      onEvidenceChange: (val: string) => updateFormData({ dcsEvidence3: val }),
+    },
+    dcsScore4: {
+      onChange: (val: number | 'NA') => {
+        updateFormData({ dcsScore4: val })
+        handleScoreSelected('dcsScore4', 'metric-dcs2')
+
+        setScoreErrors((prev) => ({
+          ...prev,
+          dcsScore4: '',
+        }))
+      },
+      onEvidenceChange: (val: string) => updateFormData({ dcsEvidence4: val }),
+    },
+    dcsScore2: {
+      onChange: (val: number | 'NA') => {
+        updateFormData({ dcsScore2: val })
+        handleScoreSelected('dcsScore2', 'metric-dcs1')
+
+        setScoreErrors((prev) => ({
+          ...prev,
+          dcsScore2: '',
+        }))
+      },
+      onEvidenceChange: (val: string) => updateFormData({ dcsEvidence2: val }),
+    },
+    dcsScore1: {
+      onChange: (val: number | 'NA') => {
+        updateFormData({ dcsScore1: val })
+        handleScoreSelected('dcsScore1', 'footer-step2')
+
+        setScoreErrors((prev) => ({
+          ...prev,
+          dcsScore1: '',
+        }))
+      },
+      onEvidenceChange: (val: string) => updateFormData({ dcsEvidence1: val }),
+    },
+  }), [updateFormData, handleScoreSelected])
 
   // DATA VISUALISASI SKOR
-  const chartItems = [
+  const chartItems = React.useMemo(() => [
     {
       id: 'dcs3',
       name: '1. Satisfaction',
@@ -100,7 +153,7 @@ export const Step2DCS: React.FC<Step2DCSProps> = ({
       weight: 35,
       value: formData.dcsScore1,
     },
-  ]
+  ], [formData.dcsScore3, formData.dcsScore4, formData.dcsScore2, formData.dcsScore1])
 
   // AUTO SCROLL KE INDIKATOR YANG BELUM DINILAI
   const focusInvalidField = (fieldId: string) => {
@@ -237,24 +290,14 @@ export const Step2DCS: React.FC<Step2DCSProps> = ({
             rubrics={DCS_RUBRICS.dcsScore3}
             allowNA
             value={formData.dcsScore3}
-            onChange={(val) => {
-              updateFormData({ dcsScore3: val })
-              handleScoreSelected('dcsScore3', 'metric-dcs4')
-
-              setScoreErrors((prev) => ({
-                ...prev,
-                dcsScore3: '',
-              }))
-            }}
+            onChange={metricHandlers.dcsScore3.onChange}
             evidence={formData.dcsEvidence3}
-            onEvidenceChange={(val) =>
-              updateFormData({ dcsEvidence3: val })
-            }
+            onEvidenceChange={metricHandlers.dcsScore3.onEvidenceChange}
             evidencePlaceholder="Contoh: format program dirasa relevan oleh komunitas."
           />
 
           {scoreErrors.dcsScore3 && (
-            <p className="text-xs text-red-500 mt-2">
+            <p role="alert" className="text-xs text-red-500 mt-2">
               {scoreErrors.dcsScore3}
             </p>
           )}
@@ -271,24 +314,14 @@ export const Step2DCS: React.FC<Step2DCSProps> = ({
             rubrics={DCS_RUBRICS.dcsScore4}
             allowNA
             value={formData.dcsScore4}
-            onChange={(val) => {
-              updateFormData({ dcsScore4: val })
-              handleScoreSelected('dcsScore4', 'metric-dcs2')
-
-              setScoreErrors((prev) => ({
-                ...prev,
-                dcsScore4: '',
-              }))
-            }}
+            onChange={metricHandlers.dcsScore4.onChange}
             evidence={formData.dcsEvidence4}
-            onEvidenceChange={(val) =>
-              updateFormData({ dcsEvidence4: val })
-            }
+            onEvidenceChange={metricHandlers.dcsScore4.onEvidenceChange}
             evidencePlaceholder="Contoh: pengurus terbuka membagikan kendala internal."
           />
 
           {scoreErrors.dcsScore4 && (
-            <p className="text-xs text-red-500 mt-2">
+            <p role="alert" className="text-xs text-red-500 mt-2">
               {scoreErrors.dcsScore4}
             </p>
           )}
@@ -305,24 +338,14 @@ export const Step2DCS: React.FC<Step2DCSProps> = ({
             rubrics={DCS_RUBRICS.dcsScore2}
             allowNA
             value={formData.dcsScore2}
-            onChange={(val) => {
-              updateFormData({ dcsScore2: val })
-              handleScoreSelected('dcsScore2', 'metric-dcs1')
-
-              setScoreErrors((prev) => ({
-                ...prev,
-                dcsScore2: '',
-              }))
-            }}
+            onChange={metricHandlers.dcsScore2.onChange}
             evidence={formData.dcsEvidence2}
-            onEvidenceChange={(val) =>
-              updateFormData({ dcsEvidence2: val })
-            }
+            onEvidenceChange={metricHandlers.dcsScore2.onEvidenceChange}
             evidencePlaceholder="Contoh: komunitas menyiapkan volunteer dan izin lokasi."
           />
 
           {scoreErrors.dcsScore2 && (
-            <p className="text-xs text-red-500 mt-2">
+            <p role="alert" className="text-xs text-red-500 mt-2">
               {scoreErrors.dcsScore2}
             </p>
           )}
@@ -339,24 +362,14 @@ export const Step2DCS: React.FC<Step2DCSProps> = ({
             rubrics={DCS_RUBRICS.dcsScore1}
             allowNA
             value={formData.dcsScore1}
-            onChange={(val) => {
-                updateFormData({ dcsScore1: val })
-                handleScoreSelected('dcsScore1', 'footer-step2')
-
-              setScoreErrors((prev) => ({
-                ...prev,
-                dcsScore1: '',
-              }))
-            }}
+            onChange={metricHandlers.dcsScore1.onChange}
             evidence={formData.dcsEvidence1}
-            onEvidenceChange={(val) =>
-              updateFormData({ dcsEvidence1: val })
-            }
+            onEvidenceChange={metricHandlers.dcsScore1.onEvidenceChange}
             evidencePlaceholder="Contoh: nota kesepakatan dan PIC teknis disepakati."
           />
 
           {scoreErrors.dcsScore1 && (
-            <p className="text-xs text-red-500 mt-2">
+            <p role="alert" className="text-xs text-red-500 mt-2">
               {scoreErrors.dcsScore1}
             </p>
           )}

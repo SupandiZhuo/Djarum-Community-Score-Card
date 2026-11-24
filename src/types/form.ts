@@ -13,7 +13,12 @@ export const visitFormSchema = z.object({
   bondEvidence1: z.string().optional().default(''),
   bondScore2: z.union([z.number().min(1).max(5), z.literal('NA')]).default(3),
   bondEvidence2: z.string().optional().default(''),
-  bondNote: z.string().optional().default(''),
+  bondNote: z
+    .string()
+    .min(2, 'Catatan umum kunjungan wajib diisi minimal 2 karakter.')
+    .max(300, 'Catatan umum kunjungan maksimal 300 karakter.')
+    .optional()
+    .default(''),
 
   // Section 2: DCS Program metrics (conditional)
   dcsScore3: z.union([z.number().min(1).max(5), z.literal('NA')]).default(3),

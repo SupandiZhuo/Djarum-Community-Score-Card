@@ -51,17 +51,17 @@ export function App() {
     step1Completed && (formData.purpose === 'bonding' || step2Completed),
   ]
 
-  const updateFormData = (fields: Partial<VisitFormData>) => {
+  const updateFormData = React.useCallback((fields: Partial<VisitFormData>) => {
     setFormData((prev) => ({ ...prev, ...fields }))
 
-    if (Object.keys(fields).some((key) => errors[key])) {
-      setErrors((prev) => {
-        const next = { ...prev }
-        Object.keys(fields).forEach((k) => delete next[k])
-        return next
-      })
-    }
-  }
+    setErrors((prev) => {
+      if (!Object.keys(fields).some((key) => key in prev)) return prev
+
+      const next = { ...prev }
+      Object.keys(fields).forEach((k) => delete next[k])
+      return next
+    })
+  }, [])
 
   // Validate step 1
   const validateStep1 = (): boolean => {
