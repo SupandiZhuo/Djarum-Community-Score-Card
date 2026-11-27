@@ -173,8 +173,8 @@ export function App() {
             <div className="flex min-w-0 items-center gap-3">
               <span className="brand-logo">
                 <img
-                  src="/Djarum_logo.svg"
-                  alt="Logo PT Djarum"
+                  src="/order-form.svg"
+                  alt="Logo Form Kunjungan"
                   width={40}
                   height={40}
                   loading="eager"
@@ -184,13 +184,11 @@ export function App() {
 
               <div className="min-w-0">
                 <div className="brand-name flex items-center">
-                  <span>PT DJARUM</span>
-                  <span className="brand-separator">/</span>
-                  <span>BTL</span>
+                  <span>FORM KUNJUNGAN</span>
                 </div>
 
                 <p className="brand-subtitle truncate text-xs">
-                  Community Development · Scorecard
+                  Scorecard Penilaian Kunjungan
                 </p>
               </div>
             </div>
@@ -363,8 +361,8 @@ export function App() {
 
       {/* FOOTER */}
       <footer className="app-footer mx-auto flex max-w-[1180px] flex-col justify-between gap-2 px-5 py-6 text-xs sm:flex-row sm:px-7">
-        <span>© PT Djarum · BTL Community Development</span>
-        <span>Scorecard System · Community Development</span>
+        <span>© Form Kunjungan</span>
+        <span>Scorecard Penilaian Kunjungan</span>
       </footer>
 
     </div>
