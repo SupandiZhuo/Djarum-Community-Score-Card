@@ -31,6 +31,7 @@ const INITIAL_FORM_DATA: VisitFormData = {
   dcsEvidence2: '',
   dcsScore1: 0,
   dcsEvidence1: '',
+  dcsNote: '',
   dcsAction: '',
 }
 
@@ -135,7 +136,7 @@ export function App() {
     },
     {
       id: 'step-2',
-      title: 'Evaluasi DCS Program',
+      title: 'Relationship Evaluation',
       subtitle: formData.purpose === 'bonding'
         ? 'Dilewati (Bonding)'
         : 'Section 2',

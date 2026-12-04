@@ -24,6 +24,7 @@ export const Step2DCS: React.FC<Step2DCSProps> = ({
   onNext,
 }) => {
   const [scoreErrors, setScoreErrors] = React.useState<Record<string, string>>({})
+  const [noteError, setNoteError] = React.useState('')
 
   // PERHITUNGAN SKOR DCS
   const dcsCalculation = React.useMemo(() => {
@@ -167,12 +168,12 @@ export const Step2DCS: React.FC<Step2DCSProps> = ({
         block: 'center',
       })
 
-      const button = wrapper.querySelector(
-        'button.score-option'
-      ) as HTMLButtonElement | null
+      const input = wrapper.querySelector(
+        'button.score-option, input, textarea, button'
+      ) as HTMLElement | null
 
-      if (button) {
-        setTimeout(() => button.focus(), 400)
+      if (input) {
+        setTimeout(() => input.focus(), 400)
       }
     })
   }
@@ -236,6 +237,15 @@ export const Step2DCS: React.FC<Step2DCSProps> = ({
       return
     }
 
+    // VALIDASI CATATAN UMUM KUNJUNGAN (WAJIB)
+    if (formData.dcsNote.trim().length < 2) {
+      setNoteError('Catatan umum kunjungan wajib diisi minimal 2 karakter.')
+      focusInvalidField('field-dcsNote')
+      return
+    }
+
+    setNoteError('')
+
     // SEMUA VALID, LANJUT KE RINGKASAN: jeda singkat agar animasi tap selesai dulu
     window.setTimeout(() => onNext(), 240)
   }
@@ -251,7 +261,7 @@ export const Step2DCS: React.FC<Step2DCSProps> = ({
         </div>
 
         <h2 className="section-heading">
-          Section DCS: Evaluasi Diskusi Program
+          Relationship Evaluation
         </h2>
 
         <p className="section-description mt-1.5">
@@ -293,7 +303,7 @@ export const Step2DCS: React.FC<Step2DCSProps> = ({
             onChange={metricHandlers.dcsScore3.onChange}
             evidence={formData.dcsEvidence3}
             onEvidenceChange={metricHandlers.dcsScore3.onEvidenceChange}
-            evidencePlaceholder="Contoh: format program dirasa relevan oleh komunitas."
+            showEvidence={false}
           />
 
           {scoreErrors.dcsScore3 && (
@@ -317,7 +327,7 @@ export const Step2DCS: React.FC<Step2DCSProps> = ({
             onChange={metricHandlers.dcsScore4.onChange}
             evidence={formData.dcsEvidence4}
             onEvidenceChange={metricHandlers.dcsScore4.onEvidenceChange}
-            evidencePlaceholder="Contoh: pengurus terbuka membagikan kendala internal."
+            showEvidence={false}
           />
 
           {scoreErrors.dcsScore4 && (
@@ -341,7 +351,7 @@ export const Step2DCS: React.FC<Step2DCSProps> = ({
             onChange={metricHandlers.dcsScore2.onChange}
             evidence={formData.dcsEvidence2}
             onEvidenceChange={metricHandlers.dcsScore2.onEvidenceChange}
-            evidencePlaceholder="Contoh: komunitas menyiapkan volunteer dan izin lokasi."
+            showEvidence={false}
           />
 
           {scoreErrors.dcsScore2 && (
@@ -365,7 +375,7 @@ export const Step2DCS: React.FC<Step2DCSProps> = ({
             onChange={metricHandlers.dcsScore1.onChange}
             evidence={formData.dcsEvidence1}
             onEvidenceChange={metricHandlers.dcsScore1.onEvidenceChange}
-            evidencePlaceholder="Contoh: nota kesepakatan dan PIC teknis disepakati."
+            showEvidence={false}
           />
 
           {scoreErrors.dcsScore1 && (
@@ -382,7 +392,7 @@ export const Step2DCS: React.FC<Step2DCSProps> = ({
 
         <div className="kpi-box kpi-highlight">
           <span className="block text-xs font-semibold text-[#246794]">
-            Total DCS Score
+            Total Relationship Evaluation Score
           </span>
 
           <div className="text-2xl font-bold text-[#317CB3] mt-1 tabular-nums">
@@ -431,7 +441,7 @@ export const Step2DCS: React.FC<Step2DCSProps> = ({
 
       {/* VISUAL CHART */}
       <ScoreChartCard
-        title="Visualisasi Evaluasi DCS"
+        title="Visualisasi Relationship Evaluation"
         subtitle="Analisis perolehan poin 4 pilar program komunitas PT Djarum"
         items={chartItems}
         totalScore={dcsCalculation.score}
@@ -446,6 +456,30 @@ export const Step2DCS: React.FC<Step2DCSProps> = ({
         maxLength={500}
         showCharCount
       />
+
+      {/* CATATAN UMUM KUNJUNGAN - WAJIB */}
+      <div id="field-dcsNote">
+        <LiquidTextarea
+          label="Catatan Umum Kunjungan (WAJIB)"
+          placeholder="Contoh: diskusi program berjalan lancar, komunitas antusias..."
+          value={formData.dcsNote}
+          onChange={(e) => {
+            updateFormData({ dcsNote: e.target.value })
+
+            if (e.target.value.trim().length >= 2) {
+              setNoteError('')
+            }
+          }}
+          maxLength={300}
+          showCharCount
+        />
+
+        {noteError && (
+          <p role="alert" className="text-xs text-red-500 mt-1.5">
+            {noteError}
+          </p>
+        )}
+      </div>
 
       {/* NAVIGATION FOOTER */}
       <div

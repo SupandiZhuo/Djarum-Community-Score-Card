@@ -148,7 +148,7 @@ export const Step3Summary: React.FC<Step3SummaryProps> = ({
 
         <div className="kpi-box">
           <span className="text-xs font-semibold text-[#526176]">
-            DCS Program Score
+            Relationship Evaluation Score
           </span>
           <div className="text-2xl font-bold text-[#182333] mt-0.5 tabular-nums">
             {isProgram ? (
@@ -262,9 +262,6 @@ export const Step3Summary: React.FC<Step3SummaryProps> = ({
                   Skor {formData.bondScore1} / 5
                 </span>
               </div>
-              <p className="mt-2 text-xs text-slate-500 italic">
-                Catatan: {formData.bondEvidence1 || 'Tidak ada catatan khusus.'}
-              </p>
             </div>
 
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/60">
@@ -284,9 +281,6 @@ export const Step3Summary: React.FC<Step3SummaryProps> = ({
                   Skor {formData.bondScore2} / 5
                 </span>
               </div>
-              <p className="mt-2 text-xs text-slate-500 italic">
-                Catatan: {formData.bondEvidence2 || 'Tidak ada catatan khusus.'}
-              </p>
             </div>
 
             {formData.bondNote && (
@@ -298,13 +292,13 @@ export const Step3Summary: React.FC<Step3SummaryProps> = ({
           </div>
         </div>
 
-        {/* Card 3: Section DCS Summary (Conditional) */}
+        {/* Card 3: Section Relationship Evaluation Summary (Conditional) */}
         {isProgram ? (
           <div className="summary-card">
             <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-200/70">
               <h3 className="text-sm font-bold text-[#182333] flex items-center gap-2">
                 <ClipboardCheck className="w-4 h-4 text-[#317CB3]" />
-                Detail Evaluasi DCS Diskusi Program
+                Detail Relationship Evaluation
               </h3>
               <span className="shrink-0 whitespace-nowrap text-xs font-bold text-[#317CB3]">
                 Skor: {dcsCalc.score?.toFixed(1) || '0'} / 100
@@ -329,9 +323,6 @@ export const Step3Summary: React.FC<Step3SummaryProps> = ({
                     {formData.dcsScore3 === 'NA' ? 'N/A' : `${formData.dcsScore3} / 5`}
                   </span>
                 </div>
-                <p className="mt-1.5 text-xs text-slate-500 italic">
-                  {formData.dcsEvidence3 || 'Tidak ada bukti tercatat.'}
-                </p>
               </div>
 
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/60">
@@ -351,9 +342,6 @@ export const Step3Summary: React.FC<Step3SummaryProps> = ({
                     {formData.dcsScore4 === 'NA' ? 'N/A' : `${formData.dcsScore4} / 5`}
                   </span>
                 </div>
-                <p className="mt-1.5 text-xs text-slate-500 italic">
-                  {formData.dcsEvidence4 || 'Tidak ada bukti tercatat.'}
-                </p>
               </div>
 
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/60">
@@ -373,9 +361,6 @@ export const Step3Summary: React.FC<Step3SummaryProps> = ({
                     {formData.dcsScore2 === 'NA' ? 'N/A' : `${formData.dcsScore2} / 5`}
                   </span>
                 </div>
-                <p className="mt-1.5 text-xs text-slate-500 italic">
-                  {formData.dcsEvidence2 || 'Tidak ada bukti tercatat.'}
-                </p>
               </div>
 
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/60">
@@ -395,14 +380,11 @@ export const Step3Summary: React.FC<Step3SummaryProps> = ({
                     {formData.dcsScore1 === 'NA' ? 'N/A' : `${formData.dcsScore1} / 5`}
                   </span>
                 </div>
-                <p className="mt-1.5 text-xs text-slate-500 italic">
-                  {formData.dcsEvidence1 || 'Tidak ada bukti tercatat.'}
-                </p>
               </div>
             </div>
 
             {formData.dcsAction && (
-              <div className="p-3 rounded-xl bg-[#317CB3]/5 border border-[#317CB3]/20 text-xs">
+              <div className="p-3 rounded-xl bg-[#317CB3]/5 border border-[#317CB3]/20 text-xs mb-3">
                 <strong className="text-[#317CB3]">
                   Rencana Tindak Lanjut:
                 </strong>{' '}
@@ -411,10 +393,17 @@ export const Step3Summary: React.FC<Step3SummaryProps> = ({
                 </span>
               </div>
             )}
+
+            {formData.dcsNote && (
+              <div className="pt-1 text-xs text-slate-600">
+                <strong className="text-[#182333]">Catatan Umum:</strong>{' '}
+                {formData.dcsNote}
+              </div>
+            )}
           </div>
         ) : (
           <div className="p-4 rounded-2xl bg-slate-100/60 border border-slate-200/70 text-xs text-slate-500">
-            <em>Section 2 (DCS Evaluasi Program) tidak diisi karena kunjungan berfokus pada bonding.</em>
+            <em>Section 2 (Relationship Evaluation) tidak diisi karena kunjungan berfokus pada bonding.</em>
           </div>
         )}
       </div>

@@ -40,7 +40,7 @@ const ScoreMetricCardBase: React.FC<ScoreMetricCardProps> = ({
   evidence,
   onEvidenceChange,
   evidencePlaceholder = 'Contoh: bukti atau observasi nyata di lapangan...',
-  showEvidence = true,
+  showEvidence = false,
   className,
 }) => {
   const [showRubricTable, setShowRubricTable] = React.useState(false)

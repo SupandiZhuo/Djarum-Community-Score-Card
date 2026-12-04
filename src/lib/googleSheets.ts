@@ -117,6 +117,7 @@ export function createVisitJSON(formData: VisitFormData) {
             dcsWeights
           ),
 
+          general_note: formData.dcsNote,
           action_plan: formData.dcsAction,
 
           metrics: [

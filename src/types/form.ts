@@ -20,7 +20,7 @@ export const visitFormSchema = z.object({
     .optional()
     .default(''),
 
-  // Section 2: DCS Program metrics (conditional)
+  // Section 2: Relationship Evaluation metrics (conditional)
   dcsScore3: z.union([z.number().min(1).max(5), z.literal('NA')]).default(3),
   dcsEvidence3: z.string().optional().default(''),
   dcsScore4: z.union([z.number().min(1).max(5), z.literal('NA')]).default(3),
@@ -29,6 +29,7 @@ export const visitFormSchema = z.object({
   dcsEvidence2: z.string().optional().default(''),
   dcsScore1: z.union([z.number().min(1).max(5), z.literal('NA')]).default(3),
   dcsEvidence1: z.string().optional().default(''),
+  dcsNote: z.string().optional().default(''),
   dcsAction: z.string().optional().default(''),
 })
 

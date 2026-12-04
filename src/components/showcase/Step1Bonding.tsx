@@ -393,7 +393,7 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
                 <span>PIC Armada</span>
               </span>
             }
-            placeholder="Contoh: Budi Santoso (Armada Kudus)"
+            placeholder="Contoh: Bambang & Akbar (Kampus)"
             prefixIcon={<User className="w-4 h-4 text-[#317CB3]" />}
             value={formData.pic}
             onChange={(e) => {
@@ -421,7 +421,7 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
                 <span>Nama Komunitas</span>
               </span>
             }
-            placeholder="Contoh: Komunitas Kretek & Budaya Kudus"
+            placeholder="Contoh: Teknik mesin UPI"
             prefixIcon={<Users className="w-4 h-4 text-[#317CB3]" />}
             value={formData.community}
             onChange={(e) => {
@@ -449,7 +449,7 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
                 <span>Lokasi Kunjungan</span>
               </span>
             }
-            placeholder="Contoh: Pendopo Pusat Komunitas, Kudus"
+            placeholder="Contoh: Kampus UPI"
             prefixIcon={<MapPin className="w-4 h-4 text-[#317CB3]" />}
             value={formData.location}
             onChange={(e) => {
@@ -514,7 +514,7 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
               ),
               badge: (
                 <span className="choice-caption caption-violet">
-                  Lanjut DCS
+                  Lanjut Relationship Evaluation
                 </span>
               ),
             },
@@ -558,8 +558,7 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
               onChange={metricHandlers.bondScore1.onChange}
               evidence={formData.bondEvidence1}
               onEvidenceChange={metricHandlers.bondScore1.onEvidenceChange}
-              evidencePlaceholder="Contoh: komunitas aktif bertanya dan menyampaikan pendapat."
-              showEvidence={true}
+              showEvidence={false}
             />
 
             {scoreErrors.bondScore1 && (
@@ -582,8 +581,7 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
               onChange={metricHandlers.bondScore2.onChange}
               evidence={formData.bondEvidence2}
               onEvidenceChange={metricHandlers.bondScore2.onEvidenceChange}
-              evidencePlaceholder="Contoh: interaksi berlangsung aktif sepanjang kunjungan."
-              showEvidence={true}
+              showEvidence={false}
             />
 
             {scoreErrors.bondScore2 && (
@@ -639,7 +637,7 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
 
           <div className="text-sm font-semibold text-[#317CB3] mt-1 truncate">
             {formData.purpose === 'program'
-              ? 'Section 2 · Evaluasi DCS'
+              ? 'Section 2 · Relationship Evaluation'
               : formData.purpose === 'bonding'
                 ? 'Section 3 · Ringkasan & Kirim'
                 : 'Menunggu Pilihan Tujuan'}
@@ -647,7 +645,7 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
 
           <p className="text-xs text-slate-500 mt-1">
             {formData.purpose === 'program'
-              ? 'Mengevaluasi 4 pilar program DCS'
+              ? 'Mengevaluasi 4 pilar Relationship Evaluation'
               : formData.purpose === 'bonding'
                 ? 'Langsung verifikasi & simpan data'
                 : 'Pilih tujuan kegiatan terlebih dahulu!'}
@@ -703,7 +701,7 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
 
         <MinimalCta onClick={handleNext}>
           {formData.purpose === 'program'
-            ? 'Lanjut ke DCS'
+            ? 'Lanjut ke Relationship Evaluation'
             : 'Lanjut ke Output'}
         </MinimalCta>
 
