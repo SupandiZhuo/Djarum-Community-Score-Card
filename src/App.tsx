@@ -15,6 +15,7 @@ const INITIAL_FORM_DATA: VisitFormData = {
   pic: '',
   community: '',
   location: '',
+  communityCloseness: '',
   purpose: '' as VisitFormData['purpose'],
 
   bondScore1: 0,

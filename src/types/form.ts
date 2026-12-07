@@ -6,6 +6,7 @@ export const visitFormSchema = z.object({
   pic: z.string().min(2, 'Nama PIC Armada wajib diisi (minimal 2 karakter)'),
   community: z.string().min(2, 'Nama komunitas wajib diisi (minimal 2 karakter)'),
   location: z.string().min(3, 'Lokasi kunjungan wajib diisi (minimal 3 karakter)'),
+  communityCloseness: z.string().min(1, 'Kategori kedekatan komunitas wajib dipilih'),
   purpose: z.enum(['bonding', 'program']),
 
   // Bonding metrics

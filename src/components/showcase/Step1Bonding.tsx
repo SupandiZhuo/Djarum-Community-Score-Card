@@ -279,6 +279,15 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
       return
     }
 
+    if (!formData.communityCloseness) {
+      setLocalErrors((prev) => ({
+        ...prev,
+        communityCloseness: 'Kategori kedekatan komunitas wajib dipilih.',
+      }))
+      focusInvalidField('field-communityCloseness')
+      return
+    }
+
     // 3. VALIDASI TUJUAN KEGIATAN
     if (!formData.purpose) {
       setPurposeError(true)
@@ -466,6 +475,70 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
             onClear={() => updateFormData({ location: '' })}
             error={localErrors.location || errors.location}
           />
+        </div>
+
+        {/* KATEGORI KEDEKATAN KOMUNITAS */}
+        <div id="field-communityCloseness" className="md:col-span-2">
+          <div className="mb-2">
+            <span className="form-label">
+              <Handshake className="w-4 h-4 text-[#168B80]" aria-hidden="true" />
+              <span>Kategori Kedekatan Komunitas</span>
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {[
+              {
+                value: '1',
+                description: 'Kurang dekat dengan komunitas',
+              },
+              {
+                value: '2',
+                description: 'Kedekatan netral dengan komunitas',
+              },
+              {
+                value: '3',
+                description: 'Sangat dekat dengan komunitas',
+              },
+            ].map((item) => {
+              const isSelected = formData.communityCloseness === item.value
+              return (
+                <button
+                  key={item.value}
+                  type="button"
+                  onClick={() => {
+                    updateFormData({ communityCloseness: item.value })
+                    setLocalErrors((prev) => ({
+                      ...prev,
+                      communityCloseness: '',
+                    }))
+                  }}
+                  className={`flex items-center gap-3 rounded-xl border p-3.5 text-left transition-all cursor-pointer ${
+                    isSelected
+                      ? 'border-[#317CB3] bg-[#E8F3FB]/80 ring-2 ring-[#317CB3]/20 shadow-sm'
+                      : 'border-slate-200/80 bg-white/75 hover:border-[#317CB3]/50 hover:bg-white'
+                  }`}
+                >
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-bold transition-colors ${
+                      isSelected
+                        ? 'bg-[#317CB3] text-white'
+                        : 'bg-slate-100 text-[#182333]'
+                    }`}
+                  >
+                    {item.value}
+                  </span>
+                  <span className="text-xs sm:text-sm font-medium text-[#182333] leading-snug">
+                    {item.description}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+          {(localErrors.communityCloseness || errors.communityCloseness) && (
+            <p className="text-xs text-red-500 mt-1.5">
+              {localErrors.communityCloseness || errors.communityCloseness}
+            </p>
+          )}
         </div>
 
       </div>

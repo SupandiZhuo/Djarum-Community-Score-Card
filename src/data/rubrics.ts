@@ -20,20 +20,20 @@ export const BONDING_RUBRICS: Record<string, RubricLevel[]> = {
 export const DCS_RUBRICS: Record<string, RubricLevel[]> = {
   // Satisfaction
   dcsScore3: [
-    { level: 1, label: 'Sangat Rendah', description: 'Komunitas menyatakan ketidakpuasan terhadap pembahasan atau proses kerja sama dengan tim Armada.' },
-    { level: 2, label: 'Rendah', description: 'Komunitas merasa kurang puas karena terdapat beberapa kebutuhan atau harapan yang belum terpenuhi.' },
-    { level: 3, label: 'Cukup', description: 'Komunitas merasa cukup puas terhadap pembahasan, meskipun masih terdapat hal yang perlu diperbaiki.' },
-    { level: 4, label: 'Baik', description: 'Komunitas merasa puas karena pembahasan dan solusi yang ditawarkan tim Armada sesuai dengan kebutuhan mereka.' },
-    { level: 5, label: 'Sangat Baik', description: 'Komunitas menyatakan sangat puas dan merasakan manfaat positif dari proses diskusi maupun kerja sama dengan tim Armada.' },
+    { level: 1, label: 'Sangat Rendah', description: 'Komunitas menyampaikan keluhan atau ketidakpuasan terhadap interaksi maupun kerja sama dengan tim Armada.' },
+    { level: 2, label: 'Rendah', description: 'Komunitas menyampaikan beberapa hal yang belum sesuai dengan harapan mereka.' },
+    { level: 3, label: 'Cukup', description: 'Komunitas memberikan tanggapan positif, tetapi masih menyampaikan hal yang perlu diperbaiki.' },
+    { level: 4, label: 'Baik', description: 'Komunitas memberikan tanggapan positif dan menyatakan kepuasan terhadap interaksi maupun kerja sama.' },
+    { level: 5, label: 'Sangat Baik', description: 'Komunitas menyampaikan kepuasan dan menunjukkan antusiasme untuk melanjutkan kerja sama.' },
   ],
 
   // Trust
   dcsScore4: [
-    { level: 1, label: 'Sangat Rendah', description: 'Komunitas menunjukkan ketidakpercayaan terhadap tim Armada dan meragukan informasi atau kesepakatan yang disampaikan.' },
-    { level: 2, label: 'Rendah', description: 'Komunitas masih kurang percaya terhadap tim Armada sehingga membutuhkan banyak konfirmasi sebelum menerima informasi atau kesepakatan.' },
-    { level: 3, label: 'Cukup', description: 'Komunitas menunjukkan kepercayaan dasar terhadap tim Armada, tetapi masih membutuhkan kepastian pada beberapa informasi atau kesepakatan.' },
-    { level: 4, label: 'Baik', description: 'Komunitas menunjukkan kepercayaan terhadap tim Armada dan menerima informasi maupun proses koordinasi dengan baik.' },
-    { level: 5, label: 'Sangat Baik', description: 'Komunitas memiliki kepercayaan kuat terhadap tim Armada dan terbuka menyampaikan kebutuhan, kondisi, maupun kendala yang dihadapi.' },
+    { level: 1, label: 'Sangat Rendah', description: 'Komunitas tidak bersedia membahas kebutuhan atau kendala yang dihadapi.' },
+    { level: 2, label: 'Rendah', description: 'Komunitas menjawab pertanyaan secara singkat dan hanya memberikan informasi secara terbatas.' },
+    { level: 3, label: 'Cukup', description: 'Komunitas bersedia menjawab pertanyaan dan menyampaikan informasi ketika diminta.' },
+    { level: 4, label: 'Baik', description: 'Komunitas secara terbuka menyampaikan kebutuhan, pendapat, dan kendala yang dihadapi.' },
+    { level: 5, label: 'Sangat Baik', description: 'Komunitas secara proaktif berbagi informasi, menyampaikan kendala, dan meminta masukan kepada tim Armada.' },
   ],
 
   // Collaboration & Participation

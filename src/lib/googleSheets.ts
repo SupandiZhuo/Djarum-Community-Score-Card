@@ -76,6 +76,7 @@ export function createVisitJSON(formData: VisitFormData) {
     pic_armada: formData.pic,
     community: formData.community,
     visit_location: formData.location,
+    community_closeness: formData.communityCloseness,
     activity_purpose: formData.purpose,
 
     bonding: {

@@ -10,6 +10,7 @@ import {
   RotateCcw,
   MessageSquare,
   ClipboardCheck,
+  Handshake,
 } from 'lucide-react'
 import { LiquidButton } from '@/components/ui/Button'
 import { LiquidBadge } from '@/components/ui/Badge'
@@ -227,6 +228,21 @@ export const Step3Summary: React.FC<Step3SummaryProps> = ({
               </span>
               <span className="font-semibold text-[#182333]">
                 {formData.location || '-'}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between py-1.5 border-b border-slate-100">
+              <span className="text-slate-500 flex items-center gap-1.5">
+                <Handshake className="w-3.5 h-3.5" /> Kategori Kedekatan Komunitas
+              </span>
+              <span className="font-semibold text-[#182333]">
+                {formData.communityCloseness === '1'
+                  ? '1. Kurang dekat dengan komunitas'
+                  : formData.communityCloseness === '2'
+                  ? '2. Kedekatan netral dengan komunitas'
+                  : formData.communityCloseness === '3'
+                  ? '3. Sangat dekat dengan komunitas'
+                  : '-'}
               </span>
             </div>
           </div>
