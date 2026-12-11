@@ -575,11 +575,6 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
                   <Handshake className="w-5 h-5" />
                 </div>
               ),
-              badge: (
-                <span className="choice-caption caption-amber">
-                  Alur Singkat
-                </span>
-              ),
             },
             {
               id: 'program',
