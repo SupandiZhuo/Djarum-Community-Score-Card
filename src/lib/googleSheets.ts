@@ -1,6 +1,6 @@
 import type { VisitFormData } from '@/types/form'
 
-const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwdGkLu_2_UbTbeWI6cOYOs6zIsvS12Axi7tmcF1v5AN7aEX9TcxXd0-yMcK94oClNT/exec'
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxEx-a-dZd9pKrYpJozs0qNCxKtKUJwwNeUvE8wrj0iE3f8BBUytGjmLHxK2QRgOsdZ/exec'
 
 function calculateScore(
   scores: (number | 'NA')[],
