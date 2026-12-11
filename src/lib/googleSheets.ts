@@ -1,6 +1,6 @@
 import type { VisitFormData } from '@/types/form'
 
-const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwEu76rTY0gIdT6zrWNEW4d-tl-CjMgI9VPgxoc05FX-602xTGYktMZps_panHxGSH5/exec'
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwdGkLu_2_UbTbeWI6cOYOs6zIsvS12Axi7tmcF1v5AN7aEX9TcxXd0-yMcK94oClNT/exec'
 
 function calculateScore(
   scores: (number | 'NA')[],
@@ -76,7 +76,7 @@ export function createVisitJSON(formData: VisitFormData) {
     pic_armada: formData.pic,
     community: formData.community,
     visit_location: formData.location,
-    community_closeness: formData.communityCloseness,
+    community_closeness: Number(formData.communityCloseness),
     activity_purpose: formData.purpose,
 
     bonding: {

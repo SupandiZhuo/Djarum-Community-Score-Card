@@ -42,6 +42,20 @@ export const Step3Summary: React.FC<Step3SummaryProps> = ({
   }, [submitted])
 
   const isProgram = formData.purpose === 'program'
+  const communityCloseness = formData.communityCloseness
+  const hasValidCommunityCloseness =
+    communityCloseness === '1' ||
+    communityCloseness === '2' ||
+    communityCloseness === '3'
+
+  const communityClosenessLabel =
+    communityCloseness === '1'
+      ? '1. Kurang dekat dengan komunitas'
+      : communityCloseness === '2'
+        ? '2. Kedekatan netral dengan komunitas'
+        : communityCloseness === '3'
+          ? '3. Sangat dekat dengan komunitas'
+          : 'Belum dipilih'
 
   const bondingCalc = React.useMemo(() => {
     return calculateWeightedScore(
@@ -76,12 +90,24 @@ export const Step3Summary: React.FC<Step3SummaryProps> = ({
   const handleSubmit = async () => {
     if (isSubmitting || submitted) return
 
+    // Validasi ulang sebelum mengirim, termasuk untuk draft lama.
+    if (!hasValidCommunityCloseness) {
+      setSubmitError('Kategori kedekatan komunitas wajib dipilih (1, 2, atau 3). Silakan kembali ke Bagian 1.')
+      return
+    }
+
     setIsSubmitting(true)
     setSubmitError('')
 
     try {
-      const fallbackId = generateVisitId(formData)
-      const result = await submitToGoogleSheets(formData)
+      // Pertahankan seluruh field lama dan sertakan kategori secara eksplisit.
+      // googleSheets.ts harus memetakan field ini ke payload request.
+      const submissionData: VisitFormData = {
+        ...formData,
+        communityCloseness,
+      }
+      const fallbackId = generateVisitId(submissionData)
+      const result = await submitToGoogleSheets(submissionData)
 
       if (!result.success) {
         throw new Error(result.message || 'Data gagal disimpan ke Google Sheets.')
@@ -231,18 +257,12 @@ export const Step3Summary: React.FC<Step3SummaryProps> = ({
               </span>
             </div>
 
-            <div className="flex items-center justify-between py-1.5 border-b border-slate-100">
+            <div className="flex flex-wrap items-center justify-between gap-2 py-1.5 border-b border-slate-100 sm:col-span-2">
               <span className="text-slate-500 flex items-center gap-1.5">
-                <Handshake className="w-3.5 h-3.5" /> Kategori Kedekatan Komunitas
+                <Handshake className="w-3.5 h-3.5 shrink-0" /> Kategori Kedekatan Komunitas
               </span>
               <span className="font-semibold text-[#182333]">
-                {formData.communityCloseness === '1'
-                  ? '1. Kurang dekat dengan komunitas'
-                  : formData.communityCloseness === '2'
-                  ? '2. Kedekatan netral dengan komunitas'
-                  : formData.communityCloseness === '3'
-                  ? '3. Sangat dekat dengan komunitas'
-                  : '-'}
+                {communityClosenessLabel}
               </span>
             </div>
           </div>

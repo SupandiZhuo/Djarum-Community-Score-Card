@@ -279,7 +279,12 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
       return
     }
 
-    if (!formData.communityCloseness) {
+    // Hanya kategori 1, 2, dan 3 yang boleh diteruskan.
+    if (
+      formData.communityCloseness !== '1' &&
+      formData.communityCloseness !== '2' &&
+      formData.communityCloseness !== '3'
+    ) {
       setLocalErrors((prev) => ({
         ...prev,
         communityCloseness: 'Kategori kedekatan komunitas wajib dipilih.',
@@ -486,7 +491,7 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
             </span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {[
+            {([
               {
                 value: '1',
                 description: 'Kurang dekat dengan komunitas',
@@ -499,12 +504,13 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
                 value: '3',
                 description: 'Sangat dekat dengan komunitas',
               },
-            ].map((item) => {
+            ] as const).map((item) => {
               const isSelected = formData.communityCloseness === item.value
               return (
                 <button
                   key={item.value}
                   type="button"
+                  aria-pressed={isSelected}
                   onClick={() => {
                     updateFormData({ communityCloseness: item.value })
                     setLocalErrors((prev) => ({
@@ -535,7 +541,7 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
             })}
           </div>
           {(localErrors.communityCloseness || errors.communityCloseness) && (
-            <p className="text-xs text-red-500 mt-1.5">
+            <p role="alert" className="text-xs text-red-500 mt-1.5">
               {localErrors.communityCloseness || errors.communityCloseness}
             </p>
           )}
