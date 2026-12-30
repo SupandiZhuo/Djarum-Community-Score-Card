@@ -15,8 +15,20 @@ import { LiquidChoiceCardGroup } from '@/components/ui/ChoiceCard'
 import { LiquidTextarea } from '@/components/ui/Textarea'
 import { ScoreMetricCard } from '@/components/ui/ScoreMetricCard'
 import { ScoreChartCard } from '@/components/ui/ScoreChartCard'
+import { LiquidSelect } from '@/components/ui/Select'
+import { LiquidSuggestInput } from '@/components/ui/SuggestInput'
 import { BONDING_RUBRICS } from '@/data/rubrics'
+import { PIC_OPTIONS } from '@/data/pic'
+import { useCommunityDirectory } from '@/lib/communities'
+import { cleanName, normalizePic } from '@/lib/names'
 import { calculateWeightedScore, type VisitFormData } from '@/types/form'
+
+const OTHER_PIC = '__other__'
+
+const PIC_SELECT_OPTIONS = [
+  ...PIC_OPTIONS.map((name) => ({ value: name, label: name })),
+  { value: OTHER_PIC, label: 'PIC lain (ketik nama)' },
+]
 
 // Spring overshoot untuk fase mengembang (iOS-like)
 const TAP_SPRING: [number, number, number, number] = [0.34, 1.56, 0.64, 1]
@@ -100,6 +112,9 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
   const [purposeError, setPurposeError] = React.useState(false)
   const [scoreErrors, setScoreErrors] = React.useState<Record<string, string>>({})
   const [localErrors, setLocalErrors] = React.useState<Record<string, string>>({})
+  const [isOtherPic, setIsOtherPic] = React.useState(
+    () => formData.pic !== '' && !PIC_OPTIONS.includes(formData.pic)
+  )
 
   // PERHITUNGAN SKOR BONDING
   const bondingCalculation = React.useMemo(() => {
@@ -202,7 +217,7 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
       })
 
       const input = wrapper.querySelector(
-        'button.score-option, input, textarea, button'
+        'button.score-option, input, select, textarea, button'
       ) as HTMLElement | null
 
       if (input) {
@@ -210,6 +225,11 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
       }
     })
   }
+
+  const communityDirectory = useCommunityDirectory()
+  const isNewCommunity =
+    cleanName(formData.community).length >= 2 &&
+    !communityDirectory.isKnown(formData.community)
 
   // VALIDASI SEBELUM MELANJUTKAN
   const handleNext = () => {
@@ -236,7 +256,9 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
         key: 'pic',
         value: formData.pic,
         minLength: 2,
-        message: 'PIC Armada minimal 2 karakter.',
+        message: isOtherPic
+          ? 'Nama PIC minimal 2 karakter.'
+          : 'PIC Armada wajib dipilih.',
       },
       {
         key: 'community',
@@ -255,7 +277,7 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
     const newErrors: Record<string, string> = {}
 
     informationFields.forEach((field) => {
-      if (field.value.trim().length < field.minLength) {
+      if (cleanName(field.value).length < field.minLength) {
         newErrors[field.key] = field.message
       }
     })
@@ -273,7 +295,11 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
       )
 
       if (firstInvalid) {
-        focusInvalidField(`field-${firstInvalid.key}`)
+        focusInvalidField(
+          firstInvalid.key === 'pic' && isOtherPic
+            ? 'field-pic-other'
+            : `field-${firstInvalid.key}`
+        )
       }
 
       return
@@ -350,6 +376,13 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
       bondNote: '',
     }))
 
+    // Dirapikan sebelum pindah, supaya ringkasan sama dengan yang dikirim.
+    updateFormData({
+      pic: normalizePic(formData.pic),
+      community: communityDirectory.normalize(formData.community),
+      location: cleanName(formData.location),
+    })
+
     // 6. LANJUT: jeda singkat agar animasi tap selesai sebelum pindah section
     window.setTimeout(() => onNext(), 240)
   }
@@ -399,36 +432,56 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
         </div>
 
         {/* PIC ARMADA */}
-        <div id="field-pic">
-          <LiquidInput
-            label={
-              <span className="form-label">
-                <User className="w-4 h-4 text-[#168B80]" aria-hidden="true" />
-                <span>PIC Armada</span>
-              </span>
-            }
-            placeholder="Contoh: Bambang & Akbar (Kampus)"
-            prefixIcon={<User className="w-4 h-4 text-[#317CB3]" />}
-            value={formData.pic}
-            onChange={(e) => {
-              updateFormData({ pic: e.target.value })
-
-              if (e.target.value.trim().length >= 2) {
-                setLocalErrors((prev) => ({
-                  ...prev,
-                  pic: '',
-                }))
+        <div className="space-y-3">
+          <div id="field-pic">
+            <LiquidSelect
+              label={
+                <span className="form-label">
+                  <User className="w-4 h-4 text-[#168B80]" aria-hidden="true" />
+                  <span>PIC Armada</span>
+                </span>
               }
-            }}
-            clearable
-            onClear={() => updateFormData({ pic: '' })}
-            error={localErrors.pic || errors.pic}
-          />
+              placeholder="Pilih PIC Armada"
+              prefixIcon={<User className="w-4 h-4 text-[#317CB3]" />}
+              options={PIC_SELECT_OPTIONS}
+              value={isOtherPic ? OTHER_PIC : formData.pic}
+              onChange={(value) => {
+                setIsOtherPic(value === OTHER_PIC)
+                updateFormData({ pic: value === OTHER_PIC ? '' : value })
+                setLocalErrors((prev) => ({ ...prev, pic: '' }))
+              }}
+              error={isOtherPic ? undefined : localErrors.pic || errors.pic}
+            />
+          </div>
+
+          {isOtherPic && (
+            <div id="field-pic-other">
+              <LiquidInput
+                label="Nama PIC lain"
+                placeholder="Contoh: Nama 1 & Nama 2"
+                helperText="Tulis nama saja, tanpa nama tim."
+                value={formData.pic}
+                onChange={(e) => {
+                  updateFormData({ pic: e.target.value })
+
+                  if (cleanName(e.target.value).length >= 2) {
+                    setLocalErrors((prev) => ({
+                      ...prev,
+                      pic: '',
+                    }))
+                  }
+                }}
+                clearable
+                onClear={() => updateFormData({ pic: '' })}
+                error={localErrors.pic || errors.pic}
+              />
+            </div>
+          )}
         </div>
 
         {/* NAMA KOMUNITAS */}
         <div id="field-community">
-          <LiquidInput
+          <LiquidSuggestInput
             label={
               <span className="form-label">
                 <Users className="w-4 h-4 text-[#168B80]" aria-hidden="true" />
@@ -438,18 +491,23 @@ export const Step1Bonding: React.FC<Step1BondingProps> = ({
             placeholder="Contoh: Teknik mesin UPI"
             prefixIcon={<Users className="w-4 h-4 text-[#317CB3]" />}
             value={formData.community}
-            onChange={(e) => {
-              updateFormData({ community: e.target.value })
+            getSuggestions={communityDirectory.suggest}
+            listLabel="Saran nama komunitas"
+            onChange={(value) => {
+              updateFormData({ community: value })
 
-              if (e.target.value.trim().length >= 2) {
+              if (cleanName(value).length >= 2) {
                 setLocalErrors((prev) => ({
                   ...prev,
                   community: '',
                 }))
               }
             }}
-            clearable
-            onClear={() => updateFormData({ community: '' })}
+            helperText={
+              isNewCommunity
+                ? 'Belum ada di daftar. Periksa ejaannya, atau lanjutkan kalau memang komunitas baru.'
+                : undefined
+            }
             error={localErrors.community || errors.community}
           />
         </div>

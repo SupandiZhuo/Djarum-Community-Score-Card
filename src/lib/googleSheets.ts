@@ -1,6 +1,7 @@
+import { getCommunityDirectory } from '@/lib/communities'
+import { cleanName, normalizePic } from '@/lib/names'
+import { GOOGLE_SCRIPT_URL } from '@/lib/scriptUrl'
 import type { VisitFormData } from '@/types/form'
-
-const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxEx-a-dZd9pKrYpJozs0qNCxKtKUJwwNeUvE8wrj0iE3f8BBUytGjmLHxK2QRgOsdZ/exec'
 
 function calculateScore(
   scores: (number | 'NA')[],
@@ -42,10 +43,10 @@ export function generateVisitId(formData: VisitFormData): string {
       .replace(/\s+/g, '_')
       .replace(/[^a-zA-Z0-9_-]/g, '')
 
-  const pic = sanitize(formData.pic) || 'PIC'
+  const pic = sanitize(normalizePic(formData.pic)) || 'PIC'
   const date = sanitize(formData.visitDate) || 'DATE'
-  const community = sanitize(formData.community) || 'KOMUNITAS'
-  const location = sanitize(formData.location) || 'LOKASI'
+  const community = sanitize(getCommunityDirectory().normalize(formData.community)) || 'KOMUNITAS'
+  const location = sanitize(cleanName(formData.location)) || 'LOKASI'
 
   return `${pic}-${date}-${community}-${location}`
 }
@@ -73,9 +74,9 @@ export function createVisitJSON(formData: VisitFormData) {
     visit_id: generateVisitId(formData),
 
     visit_date: formData.visitDate,
-    pic_armada: formData.pic,
-    community: formData.community,
-    visit_location: formData.location,
+    pic_armada: normalizePic(formData.pic),
+    community: getCommunityDirectory().normalize(formData.community),
+    visit_location: cleanName(formData.location),
     community_closeness: Number(formData.communityCloseness),
     activity_purpose: formData.purpose,
 
